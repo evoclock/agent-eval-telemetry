@@ -35,7 +35,13 @@ func run() error {
 	flag.StringVar(&o.PrevManifest, "prev-manifest", "", "previous successful build manifest")
 	flag.StringVar(&o.OutManifest, "out-manifest", "", "manifest output (default out-dir/build-manifest.json)")
 	flag.BoolVar(&o.AllowStale, "allow-stale", false, "explicit fixture/offline override of freshness and row-count failures (banner remains red)")
+	flag.IntVar(&o.MaxTraces, "max-traces", 60, "maximum recent traces to embed (250 spans / 40 messages each)")
+	flag.BoolVar(&o.NoTranscripts, "no-transcripts", false, "exclude transcript message content from static output")
+	flag.BoolVar(&o.Presidio, "presidio", false, "opt in to installed local Presidio backend; no downloads")
 	flag.Parse()
+	if o.MaxTraces < 1 {
+		return fmt.Errorf("max-traces must be positive")
+	}
 	if flag.NArg() != 0 {
 		return fmt.Errorf("unexpected positional arguments")
 	}

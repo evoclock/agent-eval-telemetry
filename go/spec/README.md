@@ -32,3 +32,27 @@ tlc -workers 1 -metadir "$EVIDENCE/states" \
 The observed prebuild result was `Model checking completed. No error has been found.`, with 136 generated states, 104 distinct states, and depth 4. Raw results remain in the local delivery evidence, not in public source control. An initial model run exposed missing parentheses in the next-state red-banner assignment. The assignment was corrected without weakening the invariant before implementation.
 
 This model abstracts threshold calculations and detector correctness into Boolean inputs. It does not prove regex coverage, SQLite snapshot semantics, numeric validation, file-write atomicity, route parity, or browser rendering. Go tests cover those behaviours where specified; the Chrome verifier checks the generated charts separately. The supplied `GoProto` lifecycle model remains separate and covers draft-only delivery without merge.
+
+## Publication and interactive slices
+
+`Publication.tla` was checked before the parity implementation. It models two representative session IDs, transcript inclusion on/off, sanitization before emission, slice changes, and a bounded point set. Its invariants require sanitized published text, no messages in transcript-excluded output, one consistent selected/rendered session set, and a bounded swarm. Two IDs represent set membership, not the production point cap of 150. Runtime tests separately check that cap and pairwise non-overlap.
+
+```mermaid
+flowchart LR
+  Read[Read source snapshot] --> Safe[Sanitize all dynamic text]
+  Safe --> Packed[Pack a bounded session sample]
+  Packed --> Emit[Emit pages and safe JSON]
+  Emit --> Slice[Apply one selected session set]
+  Slice --> Emit
+```
+
+This view hides stuttering and Boolean/set combinations. It is not a code proof. The model does not describe regex detection accuracy, DOM APIs, layout pixels, or Presidio availability.
+
+Recheck with installed TLC and a fresh local metadata directory:
+
+```sh
+tlc -workers 1 -metadir "$EVIDENCE/publication-states" \
+  -config go/spec/Publication.cfg go/spec/Publication.tla
+```
+
+The raw prebuild `checked-no-errors` output and exact adapter arguments are retained in the task's local parity evidence. The separately supplied `GoParity` model was also rechecked and constrains draft-only delivery without merge.

@@ -24,6 +24,7 @@ type Table struct {
 	Rows    [][]string
 }
 type Metrics struct {
+	Payload                                                                   Payload
 	Sessions, Spans, Tools, SkillSessions, CanaryPassed, CanaryTotal, Labeled int64
 	RouteCompliant, RouteTriggered                                            int
 	Newest                                                                    time.Time
@@ -64,7 +65,7 @@ func table(tx *sql.Tx, title string, headers []string, query string) (Table, err
 	return out, rows.Err()
 }
 
-func Read(ctx context.Context, path string, route *Route) (Metrics, error) {
+func Read(ctx context.Context, path string, route *Route, options ...ReadOptions) (Metrics, error) {
 	var m Metrics
 	abs, err := filepath.Abs(path)
 	if err != nil {
@@ -263,6 +264,14 @@ func Read(ctx context.Context, path string, route *Route) (Metrics, error) {
 		a, b := m.Routes[i], m.Routes[j]
 		return a.Label+"/"+a.Group < b.Label+"/"+b.Group
 	})
+	var o ReadOptions
+	if len(options) > 0 {
+		o = options[0]
+	}
+	m.Payload, err = readPayload(tx, route, o)
+	if err != nil {
+		return m, err
+	}
 	return m, tx.Commit()
 }
 

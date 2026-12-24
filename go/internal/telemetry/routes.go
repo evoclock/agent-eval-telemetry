@@ -14,6 +14,7 @@ type RouteSpec struct {
 	Trigger  Matcher     `json:"trigger"`
 	Expected []RouteStep `json:"expected_sequence"`
 	Ordering []struct {
+		Label   string  `json:"label"`
 		Before  Matcher `json:"before"`
 		After   Matcher `json:"after"`
 		Require Matcher `json:"require"`
@@ -22,6 +23,8 @@ type RouteSpec struct {
 }
 
 type RouteStep struct {
+	Label    string  `json:"label"`
+	Reason   string  `json:"reason"`
 	Match    Matcher `json:"match"`
 	Skill    string  `json:"skill"`
 	Tool     string  `json:"tool"`

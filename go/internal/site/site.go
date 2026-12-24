@@ -20,6 +20,8 @@ import (
 
 type Options struct {
 	DB, RouteSpec, FaultlineCounts, Sentinels, SanitizeRules, OutDir, PrevManifest, OutManifest, GitSHA string
+	NoTranscripts, Presidio                                                                             bool
+	MaxTraces                                                                                           int
 	AllowStale                                                                                          bool
 	Now                                                                                                 time.Time
 }
@@ -39,6 +41,9 @@ type EvalRow struct {
 }
 type View struct {
 	Title, Age, BuiltAt, GitSHA, GUID, SRI, BannerClass, BannerText, Source string
+	Trace                                                                   bool
+	MermaidSRI                                                              string
+	Payload                                                                 template.JS
 	Detail                                                                  bool
 	KPIs                                                                    []KPI
 	Checks                                                                  []Check
@@ -96,7 +101,7 @@ func Build(ctx context.Context, o Options) (Result, error) {
 	if err != nil {
 		return result, err
 	}
-	m, err := telemetry.Read(ctx, o.DB, route)
+	m, err := telemetry.Read(ctx, o.DB, route, telemetry.ReadOptions{MaxTraces: o.MaxTraces, NoTranscripts: o.NoTranscripts})
 	if err != nil {
 		return result, err
 	}
@@ -139,6 +144,20 @@ func Build(ctx context.Context, o Options) (Result, error) {
 	}
 	total := faultline.Total(evals)
 	v := View{Title: "Agent Eval & Telemetry", Age: DataAge(now, m.Newest), BuiltAt: now.Format(time.RFC3339), GitSHA: o.GitSHA, GUID: canaries.GUID, SRI: assets.SRI, Source: sample.Source, Checks: checks, Tables: m.Tables, Sentinels: sentinels, Notes: sample.Notes}
+	v.MermaidSRI = assets.MermaidSRI
+	payload, err := san.JSON(m.Payload)
+	if err != nil {
+		return result, err
+	}
+	if o.Presidio || sanitize.PresidioRequested() {
+		var status string
+		payload, status, err = sanitize.PresidioJSON(ctx, payload)
+		if err != nil {
+			return result, err
+		}
+		fmt.Fprintln(os.Stderr, status)
+	}
+	v.Payload = template.JS(payload)
 	v.BannerClass, v.BannerText = Banner(checks)
 	if previous == nil && v.BannerClass == "pass" {
 		v.BannerText += " · Row-count baseline not supplied"
@@ -162,7 +181,9 @@ func Build(ctx context.Context, o Options) (Result, error) {
 	}
 	// Sanitise every dynamic display string separately from executable markup/spec structure.
 	clean := func(s string) string { return san.Text(s) }
-	t, err := template.New("page").Funcs(template.FuncMap{"clean": clean, "canaryComment": func() template.HTML { return template.HTML("<!-- eval-canary: " + canaries.GUID + " -->") }}).Parse(pageTemplate)
+	t, err := template.New("page").Funcs(template.FuncMap{"browserCSS": func() template.CSS { return explorerCSS }, "kpiID": func(i int) string {
+		return []string{"kpi-sessions", "kpi-spans", "kpi-tools", "kpi-skill-rate", "kpi-route", "kpi-canary", "kpi-labeled", "kpi-faultline"}[i]
+	}, "clean": clean, "canaryComment": func() template.HTML { return template.HTML("<!-- eval-canary: " + canaries.GUID + " -->") }}).Parse(pageTemplate)
 	if err != nil {
 		return result, err
 	}
@@ -170,9 +191,22 @@ func Build(ctx context.Context, o Options) (Result, error) {
 	if err != nil {
 		return result, err
 	}
-	pages := map[string][]byte{"lets-plot.min.js": script, "lets-plot.js.LICENSE.txt": license}
-	for _, name := range []string{"index.html", "faultline.html"} {
+	mermaid, err := assets.Mermaid()
+	if err != nil {
+		return result, err
+	}
+	ml, err := assets.FS.ReadFile("MERMAID-LICENSE")
+	if err != nil {
+		return result, err
+	}
+	bird, err := assets.FS.ReadFile("hummingbird-sentoku.png")
+	if err != nil {
+		return result, err
+	}
+	pages := map[string][]byte{"hummingbird-sentoku.png": bird, "lets-plot.min.js": script, "lets-plot.js.LICENSE.txt": license, "mermaid.min.js": mermaid, "mermaid.js.LICENSE.txt": ml, "app.js": []byte(browserFile("slice.js") + "\n" + browserFile("explorer.js"))}
+	for _, name := range []string{"index.html", "faultline.html", "trace.html"} {
 		v.Detail = name == "faultline.html"
+		v.Trace = name == "trace.html"
 		var buf bytes.Buffer
 		if err = t.Execute(&buf, v); err != nil {
 			return result, err
@@ -186,8 +220,8 @@ func Build(ctx context.Context, o Options) (Result, error) {
 	if err = os.MkdirAll(o.OutDir, 0755); err != nil {
 		return result, err
 	}
-	for _, name := range []string{"lets-plot.min.js", "lets-plot.js.LICENSE.txt", "index.html", "faultline.html"} {
-		if err = atomicWrite(filepath.Join(o.OutDir, name), pages[name]); err != nil {
+	for name, content := range pages {
+		if err = atomicWrite(filepath.Join(o.OutDir, name), content); err != nil {
 			return result, err
 		}
 	}

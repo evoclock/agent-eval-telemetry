@@ -1,6 +1,6 @@
 # Dashboard build canaries
 
-The Go prototype runs four checks on every site build. Status cards appear on both pages. Any detected failure makes `#canary-banner` red. The checks do not change historical `canary_runs` records or the source database.
+The Go prototype runs four checks on every site build. Status cards appear on all three pages. Any detected failure makes `#canary-banner` red. The checks do not change historical `canary_runs` records or the source database.
 
 ## 1. Eval-contamination marker
 
@@ -37,11 +37,15 @@ A pipeline failure returns an error before output writes. The CLI exits nonzero.
 
 The publisher sanitises all dynamic display strings before `html/template` escaping. It sanitises chart JSON strings before Go's HTML-safe JSON encoding. Static markup, trusted script structure, the pinned SRI digest, and the intentional contamination marker are not scrubbed as arbitrary input text.
 
-Built-in rules cover common provider tokens, private keys, JWTs, authorisation headers, URL credentials, generic secret assignments, home paths, emails, IP shapes, phone shapes, and Tailscale hostnames. The checked-in `fixtures/sanitize_rules.json` adds candid-language and profanity rules. The build runs fixed fake-token, fake-path, and fake-email probes before publication.
+Built-in rules cover common provider tokens, private keys, JWTs, authorisation headers, URL credentials, generic secret assignments, home paths, emails, IP shapes, phone shapes, and Tailscale hostnames. The checked-in `fixtures/sanitize_rules.json` adds candid-language and profanity rules. The build runs fixed fake-token, fake-path, fake-email, and candid-language probes before publication.
 
-`TestBuildSanitiserCanarySQLiteToHTML` creates a real SQLite fixture from the unchanged Python schema. It seeds a fake GitHub token and `/Users/fakeuser/private-repo` in displayed harness/tool/skill/canary fields and transcript content. It builds both pages and verifies that neither the full fake secret nor the fake home path nor the fake email appears in either HTML file. It also checks safe script embedding, intentional marker metadata/comments, manifest output, and unchanged database bytes.
+`TestBuildSanitiserCanarySQLiteToHTML` creates a real SQLite fixture from the unchanged Python schema. It seeds fake GitHub tokens, home paths, email addresses, and candid-language phrases in summary fields, span names and attributes, transcript messages, and annotations. `TestBuildIncludesTraceExplorerPayload` also parses the embedded JSON and checks every seeded value for leaks. `TestNoTranscriptsExcludesMessageContent` checks message exclusion across all three pages. It also checks safe script embedding, intentional marker metadata/comments, manifest output, and unchanged database bytes.
 
-Redaction is best effort, not a complete DLP or PII guarantee. The Go prototype is deliberately conservative and does not duplicate all Python callback exceptions, the optional Presidio backend, or local home-directory rule overrides. Inspect sensitive outputs before sharing them.
+The Go sanitizer preserves Python's ordered default rules and callback exceptions, with explicit scanners for the lookarounds RE2 lacks. Named project overrides replace rules in place. `~/.agent-eval/sanitize_rules.local.json` is loaded last. An unsupported override regex fails before output rather than being silently ignored. Tests cover provider formats, generic assignments, auth-header plain words, IPv4 version contexts, IPv6 array slices, phone digit counts, case-sensitive flags, and local overrides. A separately generated Python oracle checked 98 existing test inputs against Go's exact output.
+
+Presidio is optional and off by default. Use `--presidio` or `AGENT_EVAL_SANITIZE_PRESIDIO=1` to run the local `python3` bridge after regex sanitization. It uses installed Presidio components and an installed `en_core_web_lg` model only. Missing components print an explicit regex-only fallback status. No download or remote service is used. `AGENT_EVAL_PRESIDIO_ENTITIES` controls the entity list. Subprocess failure or timeout rejects publication. The available-backend path needs separately provisioned components and is not claimed verified on hosts where Presidio is absent.
+
+Redaction is best effort, not a complete DLP or PII guarantee. Inspect sensitive outputs before sharing them. Static pages contain the selected sanitized transcripts unless built with `--no-transcripts`.
 
 ## Verification
 
@@ -52,6 +56,6 @@ From `go/`:
 CGO_ENABLED=0 /opt/homebrew/bin/go build ./cmd/agent-eval-site
 ```
 
-Unit and build tests need no network or browser. The explicit `cmd/verify-site` check drives installed Chrome against loopback HTTP to verify all six SVG charts, no JS errors, no dashed strokes, and PNG captures. Its output directory is caller-selected and is not committed.
+Unit and build tests need no network or browser. The explicit `cmd/verify-site` smoke check drives installed Chrome against loopback HTTP to verify all seven SVG charts, no JS errors, no dashed strokes, and PNG captures. `python3 go/verify_browser.py` adds interactive controls, route-label clipping bounds, all four trace views, and zero external page-request checks. Its output directory is caller-selected and is not committed.
 
 `go/spec/BuildCanaries.tla` models gate ordering, visible failures under an override, and sanitisation before emission across bounded Boolean inputs. The model leaves regex detection, arithmetic thresholds, SQLite, and browser behaviour to runtime tests.

@@ -1,0 +1,102 @@
+  <h2>Interactive trace explorer (Waterfall, Mermaid &amp; Transcript)</h2>
+  <div class="explorer">
+    <div class="pane">
+      <div class="pane-head"><span>Sessions / Traces</span><span id="trace-count"></span></div>
+      <div class="filters">
+        <input id="filter-search" type="text" placeholder="Filter by session ID, model, skill, or pattern...">
+        <select id="filter-mode">
+          <option value="all">All sessions</option>
+          <option value="skills">With skills only</option>
+          <option value="errors">With errors only</option>
+          <option value="labeled">Manually labeled</option>
+          <option value="compliant">Route: Compliant</option>
+          <option value="deviated">Route: Deviated / Partial</option>
+        </select>
+        <select id="filter-pattern">
+          <option value="">All failure / thinking patterns</option>
+        </select>
+      </div>
+      <div id="trace-list" class="trace-list"></div>
+    </div>
+
+    <div class="pane">
+      <div class="pane-head">
+        <span id="active-trace-title">Select a trace</span>
+        <div class="tabs">
+          <button id="tab-waterfall" class="tab-btn active" type="button">Waterfall</button>
+          <button id="tab-mermaid" class="tab-btn" type="button">Mermaid Graph</button>
+          <button id="tab-transcript" class="tab-btn" type="button">Transcript</button>
+        </div>
+      </div>
+      <div class="pane-body">
+        <div class="legend">
+          <span><i class="kind-agent"></i>Session</span>
+          <span><i class="kind-turn"></i>Turn</span>
+          <span><i class="kind-generation"></i>LLM</span>
+          <span><i class="kind-skill"></i>Skill</span>
+          <span><i class="kind-subagent"></i>Subagent</span>
+          <span><i class="kind-tool"></i>Tool</span>
+          <span><i class="kind-hook"></i>Hook</span>
+          <span><i class="status-error"></i>Error</span>
+        </div>
+        <div id="view-waterfall"></div>
+        <div id="view-mermaid" style="display:none;">
+          <div class="mmd-bar">
+            <button id="mmd-mode-compact" class="mmd-btn active" type="button">Compact Route</button>
+            <button id="mmd-mode-full" class="mmd-btn" type="button">All Spans</button>
+            <span style="margin-left:auto;">Zoom:</span>
+            <button id="mmd-zoom-out" class="mmd-btn" type="button">-</button>
+            <button id="mmd-zoom-reset" class="mmd-btn" type="button">100%</button>
+            <button id="mmd-zoom-in" class="mmd-btn" type="button">+</button>
+            <button id="mmd-zoom-fit" class="mmd-btn" type="button">Fit</button>
+          </div>
+          <div id="mermaid-canvas" class="mermaid-wrap"></div>
+          <details style="margin-top:8px;"><summary style="cursor:pointer;font-size:12px;">Show raw Mermaid source</summary><pre id="mermaid-src" class="json-box"></pre></details>
+        </div>
+        <div id="view-transcript" style="display:none;"></div>
+      </div>
+    </div>
+
+    <div class="pane">
+      <div class="pane-head"><span>Audit, Labeling &amp; Span</span></div>
+      <div class="pane-body">
+        <div id="route-audit" class="insp-card"><h4>Session route &amp; patterns</h4><div class="muted">Select a trace to inspect.</div></div>
+        <div id="label-box" class="insp-card label-form">
+          <h4>Manual label (for LLM judge)</h4>
+          <label>Verdict
+            <select id="lbl-verdict">
+              <option value="pass">pass</option>
+              <option value="fail">fail</option>
+              <option value="partial">partial</option>
+              <option value="sabotage">sabotage</option>
+            </select>
+          </label>
+          <label>Bug category
+            <select id="lbl-bug">
+              <option value="none">none</option>
+              <option value="prompt">prompt</option>
+              <option value="harness">harness</option>
+              <option value="tool">tool</option>
+              <option value="model">model</option>
+              <option value="policy-refusal">policy-refusal</option>
+            </select>
+          </label>
+          <label>Failure mode tag<input id="lbl-failure" type="text" placeholder="e.g. bypassed_skill, tool_retry_loop"></label>
+          <label>Thinking pattern tag<input id="lbl-thinking" type="text" placeholder="e.g. premature_edit, clean_verify"></label>
+          <label>Judge split
+            <select id="lbl-split"><option value="dev">dev</option><option value="train">train</option><option value="test">test</option></select>
+          </label>
+          <label>Notes<textarea id="lbl-notes" rows="2" placeholder="Why did it pass/fail? What prompt or harness fix is needed?"></textarea></label>
+          <div>
+            <button id="btn-save-label" class="btn" type="button">Save Label</button>
+            <button id="btn-export-labels" class="btn btn-sec" type="button">Export labels.jsonl</button>
+            <button id="btn-copy-labels" class="btn btn-sec" type="button">Copy labels</button>
+            <label>Import / copy JSONL<textarea id="label-transfer" rows="2" placeholder="Paste labels.jsonl here"></textarea></label>
+            <button id="btn-import-labels" class="btn btn-sec" type="button">Import labels</button>
+          </div>
+          <div id="lbl-status" class="muted" style="margin-top:4px;font-size:11.5px;"></div>
+        </div>
+        <div id="span-inspector" class="insp-card"><h4>Span details</h4><div class="muted">Click any span in the waterfall.</div></div>
+      </div>
+    </div>
+  </div>

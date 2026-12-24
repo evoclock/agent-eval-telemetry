@@ -44,7 +44,7 @@ func fixture(t *testing.T) Options {
 		t.Fatal(err)
 	}
 	token := "ghp_" + strings.Repeat("A", 40)
-	label := token + " /Users/fakeuser/private-repo fake.person@example.invalid </script><script>alert(1)</script>"
+	label := token + " /Users/fakeuser/private-repo fake.person@example.invalid </script><script>alert(1)</script>\nThis policy is idiotic."
 	now := testNow.Format(time.RFC3339)
 	for _, q := range []struct {
 		sql  string
@@ -52,7 +52,8 @@ func fixture(t *testing.T) Options {
 	}{
 		{`INSERT INTO sessions(session_id,harness,model,reasoning_effort,started_at) VALUES('s',?,'fixture-model','high',?)`, []any{label, now}},
 		{`INSERT INTO tool_calls(call_id,session_id,harness,tool_name,skill_name,success,timestamp,error) VALUES('t','s',?,?,?,0,?,?)`, []any{label, label, label, now, label}},
-		{`INSERT INTO spans(span_id,trace_id,session_id,harness,name,start_ns,end_ns) VALUES('span','trace','s',?,?,?,?)`, []any{label, label, testNow.UnixNano(), testNow.UnixNano()}},
+		{`INSERT INTO spans(span_id,trace_id,session_id,harness,name,start_ns,end_ns,attributes_json) VALUES('span','trace','s',?,?,?,?,?)`, []any{label, label, testNow.UnixNano(), testNow.UnixNano(), `{"tool_args":"` + token + ` /home/fakeuser fake.person@example.invalid","tool_output":"This policy is idiotic."}`}},
+		{`INSERT INTO session_annotations(session_id,verdict,notes,updated_at) VALUES('s','partial',?,?)`, []any{label, now}},
 		{`INSERT INTO trace_messages(msg_id,session_id,harness,seq,role,content,timestamp) VALUES('msg','s','fixture',1,'assistant',?,?)`, []any{label, now}},
 		{`INSERT INTO canary_runs(run_id,suite_name,case_id,harness,model,status,checks_passed,checks_total,findings_json,ran_at) VALUES('c',?,?,?,?,'fail',0,1,?,?)`, []any{label, label, label, label, label, now}},
 	} {
@@ -86,7 +87,7 @@ func TestBuildSanitiserCanarySQLiteToHTML(t *testing.T) {
 	}
 	for _, name := range []string{"index.html", "faultline.html"} {
 		html := page(t, o, name)
-		for _, fake := range []string{"ghp_" + strings.Repeat("A", 40), "/Users/fakeuser/private-repo", "fake.person@example.invalid", "</script><script>alert(1)</script>"} {
+		for _, fake := range []string{"ghp_" + strings.Repeat("A", 40), "/Users/fakeuser/private-repo", "fake.person@example.invalid", "</script><script>alert(1)</script>", "This policy is idiotic.", "/home/fakeuser"} {
 			if strings.Contains(html, fake) {
 				t.Errorf("%s leaked seeded input", name)
 			}

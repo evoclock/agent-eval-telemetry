@@ -20,6 +20,22 @@ To verify downloaded bytes without a JavaScript toolchain:
 openssl dgst -sha384 -binary lets-plot.min.js | openssl base64 -A
 ```
 
+## Mermaid 11.4.1
+
+Source: <https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js>
+
+License source: <https://cdn.jsdelivr.net/npm/mermaid@11.4.1/LICENSE>
+
+The bundle is embedded unchanged. `assets.Mermaid` verifies its SHA-384 before publication. The same digest appears as HTML SRI:
+
+```text
+sha384-rbtjAdnIQE/aQJGEgXrVUlMibdfTSa4PQju4HDhN3sR2PmaKFzhEafuePsl9H/9I
+```
+
+The MIT license is preserved as `MERMAID-LICENSE` and emitted as `mermaid.js.LICENSE.txt`. The CDN is a source for vendoring only. Generated pages request the local file, never a CDN.
+
+The hummingbird brand image is copied from the existing Python dashboard's `src/agent_eval/assets/hummingbird-sentoku.png`.
+
 ## flockmate palette
 
 `flockmate_palette.json` is an unchanged copy of the owner's `flockmate-palette/palette.json`, matching the palette pin used by the Aim 2 figure theme.

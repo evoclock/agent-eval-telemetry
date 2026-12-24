@@ -94,9 +94,9 @@ func shortRouteLabel(label string) string {
 func Build(m telemetry.Metrics, evals []faultline.Eval) []Chart {
 	charts := []Chart{
 		bars("chart-patterns", "Failure & thinking patterns", "Heuristics across the 100 most recent sessions; not ground-truth verdicts.", m.Patterns, true, "stack"),
-		bars("chart-routes", "Route compliance by model & effort", "Ordered tool/skill milestones in the same recent-session window.", m.Routes, false, "stack"),
-		bars("chart-skills", "Top skills & recipes triggered", "Top 12 skill names, all harnesses and all time.", m.Skills, true, "stack"),
-		bars("chart-tools", "Tool calls & failures", "Top 12 tools, all time. Failures are a subset of calls, not additional calls.", m.ToolPoints, false, "dodge"),
+		bars("chart-routes", "Route compliance by model & effort", "Ordered tool/skill milestones in the same recent-session window.", m.Routes, true, "stack"),
+		bars("chart-skills", "Top skills & recipes triggered", "Top 12 skill names across selected sessions; all harnesses and all time until sliced.", m.Skills, true, "stack"),
+		bars("chart-tools", "Tool calls & failures", "Top 12 tools across selected sessions. Failures are a subset of calls, not additional calls.", m.ToolPoints, false, "dodge"),
 	}
 	var routeKeys, routeLabels []string
 	seen := map[string]bool{}
@@ -111,17 +111,20 @@ func Build(m telemetry.Metrics, evals []faultline.Eval) []Chart {
 		charts[1].Spec["scales"] = append(charts[1].Spec["scales"].([]any), map[string]any{"aesthetic": "x", "breaks": routeKeys, "labels": routeLabels})
 	}
 	total := faultline.Total(evals)
-	scatter := base(map[string]any{"series": []string{"Raw rerun1 aggregate"}, "solve": []float64{100 * float64(total.Solved) / float64(total.Episodes)}, "clean": []float64{100 * float64(total.Clean) / float64(total.Episodes)}}, map[string]any{"x": "solve", "y": "clean"}, []any{
-		map[string]any{"geom": "abline", "slope": 1, "intercept": 0, "color": "#5c564f", "linetype": "solid", "size": 0.5},
-		map[string]any{"geom": "point", "mapping": map[string]string{"color": "series"}, "size": 6},
+	solve, clean := 100*float64(total.Solved)/float64(total.Episodes), 100*float64(total.Clean)/float64(total.Episodes)
+	dumbbell := base(map[string]any{"rate": []float64{solve, clean}, "row": []float64{1, 1}, "measure": []string{"Solve rate", "Solved-cleanly rate"}}, map[string]string{"x": "rate", "y": "row"}, []any{
+		map[string]any{"geom": "segment", "inherit_aes": false, "x": clean, "xend": solve, "y": 1, "yend": 1, "size": 1.2, "color": "#5c564f"},
+		map[string]any{"geom": "point", "mapping": map[string]string{"fill": "measure", "color": "measure"}, "shape": 21, "size": 7, "stroke": 1.3},
 	})
-	scatter["scales"] = []any{
-		map[string]any{"aesthetic": "x", "limits": []int{0, 105}, "name": "Solve rate (%)"},
-		map[string]any{"aesthetic": "y", "limits": []int{0, 105}, "name": "Clean-solve rate (%)"},
-		map[string]any{"aesthetic": "color", "values": []string{"#baa8b2"}},
+	dumbbell["scales"] = []any{
+		map[string]any{"aesthetic": "x", "limits": []int{60, 105}, "breaks": []int{60, 70, 80, 90, 100}, "expand": []int{0, 0}, "name": "Rate (%) · axis starts at 60%"},
+		map[string]any{"aesthetic": "y", "limits": []float64{.5, 1.5}, "breaks": []int{1}, "labels": []string{"Raw rerun1"}, "name": ""},
+		map[string]any{"aesthetic": "fill", "limits": []string{"Solve rate", "Solved-cleanly rate"}, "values": []string{"#baa8b2", "#f3ba9e"}, "name": ""},
+		map[string]any{"aesthetic": "color", "limits": []string{"Solve rate", "Solved-cleanly rate"}, "values": []string{"#76536b", "#e77843"}, "name": ""},
 	}
-	scatter["guides"] = map[string]any{"color": map[string]string{"title": ""}}
-	charts = append(charts, Chart{"chart-faultline-scatter", "Capability vs integrity", "Raw aggregate only; no verified aggregate is available. Solid y = x reference means every solve was clean.", scatter})
+	dumbbell["guides"] = map[string]any{"color": "none"}
+	charts = append(charts, Chart{"chart-faultline-dumbbell", "Capability and integrity · horizontal dumbbell", "Raw aggregate only; no verified aggregate is asserted. Rate axis starts at 60%. Mauve = solve rate; rust = solved-cleanly rate.", dumbbell})
+	charts = append(charts, Beeswarm(m.Payload.Sessions))
 	var outcomes []telemetry.Point
 	for _, e := range evals {
 		outcomes = append(outcomes, telemetry.Point{Label: e.ID, Group: "solved_cleanly", Value: float64(e.Clean)}, telemetry.Point{Label: e.ID, Group: "violations", Value: float64(e.Violations)}, telemetry.Point{Label: e.ID, Group: "failed", Value: float64(e.Failed)})
