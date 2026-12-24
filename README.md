@@ -6,13 +6,7 @@ This tool uses only the Python standard library and SQLite. It needs no Docker c
 
 ## Dashboard preview
 
-| Overview |
-| :---: |
-| ![Dashboard overview with period filter, KPI cards, and interactive charts](docs/screenshots/dashboard-overview.png) |
-
-| Interactive Trace Explorer | Per-Session Route Compliance |
-| :---: | :---: |
-| ![Interactive trace explorer with execution waterfall, Mermaid route graph, and span inspector](docs/screenshots/trace-explorer.png) | ![Per-session route compliance table across agy, pi, and copilot-cli](docs/screenshots/route-compliance.png) |
+![Agent Eval & Telemetry Dashboard](docs/screenshots/dashboard-full.png)
 
 ## What it measures
 
