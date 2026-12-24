@@ -1,0 +1,16 @@
+// Copy to wrangler.jsonc in your deploy directory, next to worker.js and public/.
+{
+  "name": "agent-eval",
+  "main": "worker.js",
+  "account_id": "<account-id>",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "agent-eval.<your-domain>", "custom_domain": true }],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "not_found_handling": "none"
+  }
+}
