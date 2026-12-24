@@ -1,0 +1,37 @@
+{
+  "name": "agy-standard-route",
+  "description": "Checks whether an Antigravity (agy) coding session loaded a skill (SKILL.md) before editing files and ran a verification command after the final edit.",
+  "trigger": {
+    "tool": "^(edit_file|write_file)$"
+  },
+  "expected_sequence": [
+    {
+      "label": "invoke skill",
+      "match": { "skill": ".+" },
+      "required": true
+    },
+    {
+      "label": "modify workspace",
+      "match": { "tool": "^(edit_file|write_file)$" },
+      "required": true
+    },
+    {
+      "label": "run shell verification",
+      "match": { "tool": "^run_command$" },
+      "required": true
+    }
+  ],
+  "ordering_rules": [
+    {
+      "label": "skill before first edit",
+      "before": { "tool": "^(edit_file|write_file)$" },
+      "require": { "skill": ".+" }
+    },
+    {
+      "label": "verification after last edit",
+      "after": { "tool": "^(edit_file|write_file)$" },
+      "require": { "tool": "^run_command$" }
+    }
+  ],
+  "forbidden_steps": []
+}

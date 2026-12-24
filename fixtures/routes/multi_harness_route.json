@@ -1,0 +1,37 @@
+{
+  "name": "multi-harness-standard-route",
+  "description": "Cross-harness route compliance spec covering agy, pi, claude-code, and copilot-cli tool names (skill before edit, verification after final edit).",
+  "trigger": {
+    "tool": "^(edit|write|create|Write|Edit|edit_file|write_file)$"
+  },
+  "expected_sequence": [
+    {
+      "label": "invoke recipe or skill",
+      "match": { "skill": ".+" },
+      "required": true
+    },
+    {
+      "label": "modify workspace",
+      "match": { "tool": "^(edit|write|create|Write|Edit|edit_file|write_file)$" },
+      "required": true
+    },
+    {
+      "label": "run shell verification",
+      "match": { "tool": "^(bash|Bash|run_command)$" },
+      "required": true
+    }
+  ],
+  "ordering_rules": [
+    {
+      "label": "skill before first edit",
+      "before": { "tool": "^(edit|write|create|Write|Edit|edit_file|write_file)$" },
+      "require": { "skill": ".+" }
+    },
+    {
+      "label": "verification after last edit",
+      "after": { "tool": "^(edit|write|create|Write|Edit|edit_file|write_file)$" },
+      "require": { "tool": "^(bash|Bash|run_command)$" }
+    }
+  ],
+  "forbidden_steps": []
+}

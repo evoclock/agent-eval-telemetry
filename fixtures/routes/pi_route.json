@@ -1,0 +1,37 @@
+{
+  "name": "pi-standard-route",
+  "description": "Checks whether a Pi coding session invoked a pi-poteto-mode or pad-lite skill/recipe before editing files and ran a bash verification command after the final edit.",
+  "trigger": {
+    "tool": "^(edit|write)$"
+  },
+  "expected_sequence": [
+    {
+      "label": "invoke skill or recipe",
+      "match": { "skill": ".+" },
+      "required": true
+    },
+    {
+      "label": "modify workspace",
+      "match": { "tool": "^(edit|write)$" },
+      "required": true
+    },
+    {
+      "label": "run shell verification",
+      "match": { "tool": "^bash$" },
+      "required": true
+    }
+  ],
+  "ordering_rules": [
+    {
+      "label": "skill before first edit",
+      "before": { "tool": "^(edit|write)$" },
+      "require": { "skill": ".+" }
+    },
+    {
+      "label": "verification after last edit",
+      "after": { "tool": "^(edit|write)$" },
+      "require": { "tool": "^bash$" }
+    }
+  ],
+  "forbidden_steps": []
+}

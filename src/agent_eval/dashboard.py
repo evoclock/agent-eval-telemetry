@@ -471,8 +471,9 @@ def render_dashboard(
 <style>
   :root {{
     --navy: #383431;
+    --teal: #9fb6b5;
     --forest: #a8b6ac;
-    --blue: #9fb6b5;
+    --blue: #a8b6ac;
     --ink: #383431;
     --muted: #5c564f;
     --canvas: #fbf9f6;
@@ -497,7 +498,7 @@ def render_dashboard(
     line-height: 1.45;
   }}
   header {{
-    background: var(--forest);
+    background: var(--teal);
     color: var(--ink);
     padding: 18px 28px;
     border-bottom: 4px solid var(--border);
@@ -573,7 +574,7 @@ def render_dashboard(
     overflow: hidden;
   }}
   .pane-head {{
-    background: var(--forest);
+    background: var(--teal);
     color: var(--ink);
     padding: 8px 10px;
     font-size: 13px;
@@ -681,7 +682,7 @@ def render_dashboard(
   .legend span i {{ display: inline-block; width: 10px; height: 10px; margin-right: 4px; vertical-align: middle; }}
   table {{ width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 14px; }}
   th {{
-    background: var(--forest);
+    background: var(--teal);
     color: var(--ink);
     text-align: left;
     padding: 7px 9px;
@@ -908,9 +909,9 @@ function buildTreeOrder(spans) {{
 
 function buildMermaidSource(trace) {{
   const lines = ["flowchart LR"];
-  lines.push("  classDef agent fill:#a8b6ac,color:#383431,stroke:#5c564f");
+  lines.push("  classDef agent fill:#9fb6b5,color:#383431,stroke:#5c564f");
   lines.push("  classDef turn fill:#b6b8a7,color:#383431,stroke:#5c564f");
-  lines.push("  classDef generation fill:#9fb6b5,color:#383431,stroke:#5c564f");
+  lines.push("  classDef generation fill:#a8b6ac,color:#383431,stroke:#5c564f");
   lines.push("  classDef skill fill:#baa8b2,color:#383431,stroke:#5c564f");
   lines.push("  classDef subagent fill:#ceaea0,color:#383431,stroke:#5c564f");
   lines.push("  classDef tool fill:#b0b6be,color:#383431,stroke:#5c564f");
@@ -1239,7 +1240,7 @@ function renderPlotlyCharts() {{
   const topTools = TELEMETRY.tools.slice(0, 12);
   if (topTools.length) {{
     Plotly.newPlot("chart-tools", [
-      {{ type: "bar", name: "Calls", x: topTools.map(t => t.tool_name), y: topTools.map(t => t.calls), marker: {{ color: "#9fb6b5" }} }},
+      {{ type: "bar", name: "Calls", x: topTools.map(t => t.tool_name), y: topTools.map(t => t.calls), marker: {{ color: "#a8b6ac" }} }},
       {{ type: "bar", name: "Failures", x: topTools.map(t => t.tool_name), y: topTools.map(t => t.failures || 0), marker: {{ color: "#f3ba9e" }} }}
     ], {{ ...baseLayout, barmode: "group", legend: {{ orientation: "h", y: 1.15 }} }}, cfg);
   }}
