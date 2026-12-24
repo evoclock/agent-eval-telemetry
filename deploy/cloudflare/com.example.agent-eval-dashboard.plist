@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Save as ~/Library/LaunchAgents/com.example.agent-eval-dashboard.plist -->
+<plist version="1.0"><dict>
+<key>Label</key><string>com.example.agent-eval-dashboard</string>
+<key>ProgramArguments</key><array><string>/bin/bash</string><string>-lc</string><string>echo "=== $(date)"; /path/to/agent-eval-deploy/redeploy.sh</string></array>
+<key>EnvironmentVariables</key><dict><key>PATH</key><string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string></dict>
+<key>StartCalendarInterval</key><dict><key>Hour</key><integer>6</integer><key>Minute</key><integer>0</integer></dict>
+<key>StandardOutPath</key><string>/path/to/agent-eval-deploy/logs/daily-redeploy.log</string>
+<key>StandardErrorPath</key><string>/path/to/agent-eval-deploy/logs/daily-redeploy.log</string>
+</dict></plist>
