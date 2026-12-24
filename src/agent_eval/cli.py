@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -88,6 +89,7 @@ def main(argv: list[str] | None = None) -> int:
     p_exp.add_argument("--out", type=Path, default=Path("out/judge_dataset.jsonl"))
     p_exp.add_argument("--split", choices=["train", "dev", "test"], default=None)
     p_exp.add_argument("--raw", action="store_true", help="Disable default text sanitisation on export.")
+    p_exp.add_argument("--presidio", action="store_true", help="Also run the optional Microsoft Presidio PII pass (names, locations, ...); needs the [presidio] extra.")
 
     p_tri = sub.add_parser("export-triage", help="Write a Markdown bug-triage report of failure and thinking patterns.")
     p_tri.add_argument("--out", type=Path, default=Path("out/bug_triage.md"))
@@ -95,6 +97,7 @@ def main(argv: list[str] | None = None) -> int:
 
     p_san = sub.add_parser("sanitize-db", help="Scrub secrets, PII, paths, and candid remarks inside SQLite in place.")
     p_san.add_argument("--rules", type=Path, default=None, help="Optional custom sanitisation rules JSON file.")
+    p_san.add_argument("--presidio", action="store_true", help="Also run the optional Microsoft Presidio PII pass (names, locations, ...); needs the [presidio] extra.")
 
     p_dash = sub.add_parser("build-dashboard", help="Render standalone static HTML dashboard.")
     p_dash.add_argument("--out", type=Path, default=Path("out/dashboard.html"))
@@ -102,10 +105,14 @@ def main(argv: list[str] | None = None) -> int:
     p_dash.add_argument("--max-traces", type=int, default=60, help="Maximum recent traces embedded in the Trace Explorer.")
     p_dash.add_argument("--no-transcripts", action="store_true", help="Omit conversation text completely (metadata-only report).")
     p_dash.add_argument("--raw-transcripts", action="store_true", help="Disable default text sanitisation in embedded transcripts.")
+    p_dash.add_argument("--presidio", action="store_true", help="Also run the optional Microsoft Presidio PII pass (names, locations, ...); needs the [presidio] extra.")
 
     sub.add_parser("summary", help="Print JSON summary of sessions, skill trigger rate, and canaries.")
 
     args = parser.parse_args(argv)
+
+    if getattr(args, "presidio", False):
+        os.environ["AGENT_EVAL_SANITIZE_PRESIDIO"] = "1"
 
     if args.cmd == "serve-otlp":
         server = create_server(args.out_dir, host="127.0.0.1", port=args.port)
