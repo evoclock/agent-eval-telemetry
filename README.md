@@ -106,7 +106,20 @@ Use the top **Period** (`All time`, `Last 24h`, `Last 7d`, `Last 30d`, `Custom r
 
 ### 7. Sanitise transcripts and local databases
 
-`build-dashboard` and `export-judge-dataset` redact secrets, emails, local user paths, profanity, and candid language by default using `fixtures/sanitize_rules.json` (plus optional local rules in `~/.agent-eval/sanitize_rules.local.json`).
+`build-dashboard` and `export-judge-dataset` sanitise embedded transcripts and span attributes by default, and `sanitize-db` applies the same rules to the SQLite database in place. The rules are regular expressions in `src/agent_eval/sanitize.py` (`DEFAULT_RULES`), applied in order with more specific patterns before generic ones. They cover:
+
+- **Provider tokens:** OpenAI (`sk-...`, `sk-proj-...`, `sk-svcacct-...`), Anthropic (`sk-ant-...`), GitHub (`ghp_`, `gho_`, `ghu_`, `ghs_`, `ghr_`, `github_pat_`), GitLab (`glpat-...` and other `gl*-` tokens), Slack (`xox[abprs]-...`, `xapp-...`, Slack webhook URLs), Hugging Face (`hf_...`), AWS access key IDs (`AKIA...`, `ASIA...`) and AWS secret keys written as `aws_secret_access_key = ...`, Google API keys (`AIza...`) and Google OAuth client IDs, Stripe (`sk_live_...`, `rk_...`, `whsec_...`), Cloudflare API tokens written next to the word "cloudflare", npm (`npm_...`), PyPI, SendGrid, DigitalOcean and Shopify tokens.
+- **Structured credentials:** private key blocks (`-----BEGIN ... PRIVATE KEY-----`, including multi-line blocks), JWTs, `Authorization:` headers and bare `Bearer`/`Basic` tokens, URLs with embedded credentials (`scheme://user:password@host`), and generic assignments such as `api_key=...`, `password: ...`, `client_secret: ...` or `MY_TOKEN=...`. The generic rule skips plain words and placeholders (for example `password: required`) and counters such as `max_tokens`.
+- **PII and local identifiers:** email addresses, IPv4 addresses (including private ranges and Tailscale 100.64.0.0/10; four-octet versions such as Java/Adoptium runtime versions are left alone when a word like "version" or "Adoptium" comes just before), IPv6 addresses, international-format phone numbers (starting with `+`), Tailscale MagicDNS hostnames (`*.ts.net`), and home directories on macOS/Linux (`/Users/<name>`, `/home/<name>`, with or without a trailing slash) and Windows (`C:\Users\<name>`), which become `~`.
+- **Tone:** profanity and candid language, using the editable word lists in `fixtures/sanitize_rules.json`.
+
+Each match is replaced with a tag such as `[REDACTED:openai-key]` or `[REDACTED:ip]`. This is regex-based, best-effort filtering, **not a guarantee**: secrets in unusual formats, names of people, postal addresses, national ID numbers, local-format phone numbers and other context-dependent PII can slip through, and some harmless text can be redacted. Review anything before sharing it, or use `--no-transcripts` for a metadata-only dashboard.
+
+**Adding rules:** put extra rules, or replacements for existing ones (matched by `name`), in `~/.agent-eval/sanitize_rules.local.json`, in the same format as `fixtures/sanitize_rules.json`. `sanitize-db --rules FILE` loads a different rules file instead of the fixtures file. Rules are case-insensitive unless they set an optional `"flags"` field (a string of `re` flags such as `"s"` for dot-matches-newline; `""` means case-sensitive).
+
+**Opting out:** `export-judge-dataset --raw` and `build-dashboard --raw-transcripts` turn sanitisation off.
+
+**Optional Presidio backend:** for names, locations and other PII that regexes handle badly, install `pip install 'agent-eval-telemetry[presidio]'` and a spaCy English model (`python -m spacy download en_core_web_lg`), then pass `--presidio` to `build-dashboard`, `export-judge-dataset` or `sanitize-db` (or set `AGENT_EVAL_SANITIZE_PRESIDIO=1`). It runs after the regex rules and is off by default; if Presidio or its model is missing, the command logs a warning and keeps the regex-only result.
 
 Scrub an existing SQLite database in place or omit transcripts completely from a shareable dashboard:
 
@@ -153,7 +166,7 @@ PYTHONPATH=src python3 -m agent_eval.cli build-dashboard \
   --out /path/to/agent-eval-deploy/worker/public/index.html
 ```
 
-**Privacy:** the page is served to everyone who passes the Access login, so treat it as shared. Sanitisation redacts secrets, emails, and local user paths by default, but embedded transcripts can still contain local details. Add `--no-transcripts` to publish a metadata-only dashboard without conversation text.
+**Privacy:** the page is served to everyone who passes the Access login, so treat it as shared. Sanitisation redacts known secret formats, emails, IP addresses, hostnames and local user paths by default (see [section 7](#7-sanitise-transcripts-and-local-databases)), but it is best effort and embedded transcripts can still contain local details. Add `--no-transcripts` to publish a metadata-only dashboard without conversation text.
 
 ### 2. Configure the Worker
 
