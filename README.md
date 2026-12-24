@@ -123,6 +123,17 @@ python3 -m agent_eval.cli build-dashboard --no-transcripts --out out/dashboard-s
 
 Use `hooks/copilot-post-tool.sh` when you want live tool and skill logging without waiting for session export. It appends normalized records to `~/.agent-eval/hooks.jsonl`.
 
+## Optional: Semi-real-time local refresh (every 30 min)
+
+If you don't want to host the dashboard on Cloudflare or a web server, you can keep `out/dashboard.html` automatically refreshed every 30 minutes with zero idle RAM using `scripts/refresh-dashboard.sh` and `cron`:
+
+```sh
+chmod +x scripts/refresh-dashboard.sh
+(crontab -l 2>/dev/null; echo "*/30 * * * * /path/to/agent-eval-telemetry/scripts/refresh-dashboard.sh") | crontab -
+```
+
+It ingests any available `agy`, `pi`, and Copilot CLI traces and rebuilds `out/dashboard.html` in place—just reload the tab in your browser.
+
 ## Limits
 
 - This repository records local evidence; it does not block a harness from editing files during a run.
