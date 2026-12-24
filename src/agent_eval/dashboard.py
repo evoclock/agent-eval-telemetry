@@ -4,6 +4,7 @@ Langfuse-style execution waterfalls, and per-session route compliance audits.
 
 from __future__ import annotations
 
+import base64
 import html
 import json
 import sqlite3
@@ -14,6 +15,14 @@ from typing import Any
 from agent_eval.patterns import group_patterns
 from agent_eval.routes import evaluate_all_sessions
 from agent_eval.sanitize import load_sanitize_rules, sanitize_text
+
+
+def _load_bird_mark_data_uri() -> str:
+    asset = Path(__file__).parent / "assets" / "hummingbird-sentoku.png"
+    if not asset.exists():
+        return ""
+    b64 = base64.b64encode(asset.read_bytes()).decode("ascii")
+    return f"data:image/png;base64,{b64}"
 
 
 def _esc(val: Any) -> str:
@@ -141,6 +150,82 @@ def collect_metrics(
         include_transcripts=include_transcripts,
     )
 
+    session_index = [
+        {
+            "session_id": r["session_id"],
+            "harness": r["harness"],
+            "model": r["model"] or "-",
+            "reasoning_effort": r["reasoning_effort"] or "-",
+            "started_at": r["started_at"] or r["ended_at"] or "",
+            "spans": r["span_count"] or 0,
+            "tool_calls": r["tool_count"] or 0,
+            "has_skill": bool(r["has_skill"]),
+            "route_verdict": (route_by_session.get(r["session_id"]) or {}).get("verdict"),
+            "labeled": r["session_id"] in annotations_map,
+        }
+        for r in conn.execute(
+            """
+            SELECT
+                s.session_id,
+                s.harness,
+                s.model,
+                s.reasoning_effort,
+                s.started_at,
+                s.ended_at,
+                COALESCE(sp.span_count, 0) AS span_count,
+                COALESCE(tc.tool_count, 0) AS tool_count,
+                COALESCE(tc.has_skill, 0) AS has_skill
+            FROM sessions s
+            LEFT JOIN (
+                SELECT session_id, count(*) AS span_count
+                FROM spans
+                GROUP BY session_id
+            ) sp ON sp.session_id = s.session_id
+            LEFT JOIN (
+                SELECT
+                    session_id,
+                    count(*) AS tool_count,
+                    sum(CASE WHEN skill_name IS NOT NULL AND skill_name != '' THEN 1 ELSE 0 END) AS has_skill
+                FROM tool_calls
+                GROUP BY session_id
+            ) tc ON tc.session_id = s.session_id
+            ORDER BY COALESCE(s.started_at, s.ended_at, '') DESC
+            """
+        ).fetchall()
+    ]
+
+    daily_skills = [
+        dict(r)
+        for r in conn.execute(
+            """
+            SELECT
+                substr(COALESCE(timestamp, ''), 1, 10) AS day,
+                harness,
+                skill_name,
+                count(*) AS calls
+            FROM tool_calls
+            WHERE skill_name IS NOT NULL AND skill_name != ''
+            GROUP BY day, harness, skill_name
+            """
+        ).fetchall()
+    ]
+
+    daily_tools = [
+        dict(r)
+        for r in conn.execute(
+            """
+            SELECT
+                substr(COALESCE(timestamp, ''), 1, 10) AS day,
+                harness,
+                tool_name,
+                count(*) AS calls,
+                sum(CASE WHEN success = 0 THEN 1 ELSE 0 END) AS failures
+            FROM tool_calls
+            GROUP BY day, harness, tool_name
+            """
+        ).fetchall()
+    ]
+
     return {
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "route_name": (route_spec or {}).get("name"),
@@ -161,8 +246,11 @@ def collect_metrics(
         "harnesses": harnesses,
         "skills": skills,
         "tools": tools,
+        "daily_skills": daily_skills,
+        "daily_tools": daily_tools,
         "canaries": canaries,
         "routes": route_results,
+        "session_index": session_index,
         "patterns": {
             "failure_counts": patterns_data["failure_counts"],
             "thinking_counts": patterns_data["thinking_counts"],
@@ -454,10 +542,20 @@ def render_dashboard(
             "harnesses": data["harnesses"],
             "skills": data["skills"],
             "tools": data["tools"],
+            "daily_skills": data["daily_skills"],
+            "daily_tools": data["daily_tools"],
             "routes": data["routes"],
             "patterns": data["patterns"],
             "traces": data["traces"],
+            "session_index": data["session_index"],
         }
+    )
+
+    bird_uri = _load_bird_mark_data_uri()
+    bird_img_html = (
+        f'<img src="{bird_uri}" alt="Flockmate hummingbird mark" class="brand-mark">'
+        if bird_uri
+        else ""
     )
 
     html_text = f"""<!doctype html>
@@ -471,6 +569,9 @@ def render_dashboard(
 <style>
   :root {{
     --navy: #383431;
+    --header-bg: #081a16;
+    --header-fg: #f2ede3;
+    --header-border: #557b69;
     --teal: #9fb6b5;
     --forest: #a8b6ac;
     --blue: #a8b6ac;
@@ -498,13 +599,17 @@ def render_dashboard(
     line-height: 1.45;
   }}
   header {{
-    background: var(--teal);
-    color: var(--ink);
-    padding: 18px 28px;
-    border-bottom: 4px solid var(--border);
+    background: var(--header-bg);
+    color: var(--header-fg);
+    padding: 14px 28px;
+    border-bottom: 3px solid var(--header-border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
   }}
-  header h1 {{ margin: 0 0 4px 0; font-size: 22px; }}
-  header p {{ margin: 0; font-size: 13px; color: var(--muted); }}
+  header .brand-mark {{ height: 34px; width: auto; display: block; }}
+  header h1 {{ margin: 0; font-size: 21px; font-weight: 600; letter-spacing: -0.01em; }}
+  header p {{ margin: 0; font-size: 13px; color: #b6c8be; }}
   main {{ max-width: 1380px; margin: 0 auto; padding: 20px 24px 48px; }}
   .kpi-grid {{
     display: grid;
@@ -552,7 +657,7 @@ def render_dashboard(
     padding: 10px 12px;
   }}
   .chart-card h3 {{ margin: 0 0 6px; font-size: 14px; color: var(--navy); }}
-  .chart-box {{ width: 100%; height: 270px; }}
+  .chart-box {{ width: 100%; height: 330px; }}
   .explorer {{
     display: grid;
     grid-template-columns: 290px 1fr 310px;
@@ -574,8 +679,8 @@ def render_dashboard(
     overflow: hidden;
   }}
   .pane-head {{
-    background: var(--teal);
-    color: var(--ink);
+    background: var(--header-bg);
+    color: var(--header-fg);
     padding: 8px 10px;
     font-size: 13px;
     font-weight: 700;
@@ -610,14 +715,14 @@ def render_dashboard(
   .trace-item .meta {{ color: var(--muted); font-size: 11.5px; margin-top: 2px; }}
   .tabs {{ display: flex; gap: 4px; }}
   .tab-btn {{
-    background: rgba(56,52,49,0.08);
-    color: var(--ink);
-    border: 1px solid var(--border);
+    background: rgba(242,237,227,0.12);
+    color: var(--header-fg);
+    border: 1px solid var(--header-border);
     padding: 3px 9px;
     font-size: 12px;
     cursor: pointer;
   }}
-  .tab-btn.active {{ background: var(--surface); color: var(--ink); font-weight: 700; }}
+  .tab-btn.active {{ background: var(--header-fg); color: var(--header-bg); font-weight: 700; }}
   .pane-body {{ overflow: auto; flex: 1; padding: 10px; }}
   .wf-row {{
     display: grid;
@@ -646,13 +751,13 @@ def render_dashboard(
     min-width: 3px;
     border-radius: 2px;
   }}
-  .kind-agent {{ background: var(--forest); }}
-  .kind-turn {{ background: var(--olive); }}
-  .kind-generation {{ background: var(--blue); }}
-  .kind-skill {{ background: var(--skill); }}
-  .kind-subagent {{ background: var(--subagent); }}
+  .kind-agent {{ background: var(--teal); }}
+  .kind-turn {{ background: var(--warn); }}
+  .kind-generation {{ background: var(--skill); }}
+  .kind-skill {{ background: var(--pass); }}
+  .kind-subagent {{ background: var(--peach); }}
   .kind-tool {{ background: var(--slate); }}
-  .kind-hook {{ background: var(--warn); }}
+  .kind-hook {{ background: var(--subagent); }}
   .kind-span {{ background: var(--ochre); }}
   .status-error {{ background: var(--fail) !important; }}
   .wf-dur {{ text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }}
@@ -682,11 +787,11 @@ def render_dashboard(
   .legend span i {{ display: inline-block; width: 10px; height: 10px; margin-right: 4px; vertical-align: middle; }}
   table {{ width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 14px; }}
   th {{
-    background: var(--teal);
-    color: var(--ink);
+    background: var(--header-bg);
+    color: var(--header-fg);
     text-align: left;
     padding: 7px 9px;
-    border: 1px solid var(--border);
+    border: 1px solid var(--header-border);
   }}
   td {{ padding: 6px 9px; border: 1px solid var(--border); vertical-align: top; }}
   tr:nth-child(even) td {{ background: var(--surface); }}
@@ -713,20 +818,38 @@ def render_dashboard(
 </head>
 <body>
 <header>
+  {bird_img_html}
   <h1>Agent Eval &amp; Telemetry Dashboard</h1>
 </header>
 <main>
-  <div class="kpi-grid">
-    <div class="kpi"><div class="label">Sessions</div><div class="val">{k['sessions']}</div></div>
-    <div class="kpi"><div class="label">Trace Spans</div><div class="val">{k['spans']}</div></div>
-    <div class="kpi"><div class="label">Tool Calls</div><div class="val">{k['tool_calls']}</div></div>
-    <div class="kpi"><div class="label">Skill Trigger Rate</div><div class="val">{k['trigger_rate']}%</div></div>
-    <div class="kpi"><div class="label">Route Compliance</div><div class="val">{k['route_compliant']}/{k['route_triggered']} ({k['route_compliance_rate']}%)</div></div>
-    <div class="kpi"><div class="label">Canary Pass Rate</div><div class="val">{k['canary_passed']}/{k['canary_total']} ({k['canary_rate']}%)</div></div>
-    <div class="kpi"><div class="label">Labeled for Judge</div><div class="val">{k['labeled_sessions']}</div></div>
+  <div class="slice-bar" id="time-bar">
+    <label>Period
+      <select id="time-range">
+        <option value="all">All time</option>
+        <option value="24h">Last 24h</option>
+        <option value="7d">Last 7d</option>
+        <option value="30d">Last 30d</option>
+        <option value="custom">Custom range</option>
+      </select>
+    </label>
+    <span id="custom-dates" style="display:none; gap:6px; align-items:center;">
+      <label>From <input id="time-from" type="date" style="padding:3px 6px; border:1px solid var(--border);"></label>
+      <label>To <input id="time-to" type="date" style="padding:3px 6px; border:1px solid var(--border);"></label>
+    </span>
+    <span id="time-summary" class="muted" style="margin-left:auto;"></span>
   </div>
 
-  <h2>Visual overview (Plotly)</h2>
+  <div class="kpi-grid">
+    <div class="kpi"><div class="label">Sessions</div><div class="val" id="kpi-sessions">{k['sessions']}</div></div>
+    <div class="kpi"><div class="label">Trace Spans</div><div class="val" id="kpi-spans">{k['spans']}</div></div>
+    <div class="kpi"><div class="label">Tool Calls</div><div class="val" id="kpi-tools">{k['tool_calls']}</div></div>
+    <div class="kpi"><div class="label">Skill Trigger Rate</div><div class="val" id="kpi-skill-rate">{k['trigger_rate']}%</div></div>
+    <div class="kpi"><div class="label">Route Compliance</div><div class="val" id="kpi-route">{k['route_compliant']}/{k['route_triggered']} ({k['route_compliance_rate']}%)</div></div>
+    <div class="kpi"><div class="label">Canary Pass Rate</div><div class="val">{k['canary_passed']}/{k['canary_total']} ({k['canary_rate']}%)</div></div>
+    <div class="kpi"><div class="label">Labeled for Judge</div><div class="val" id="kpi-labeled">{k['labeled_sessions']}</div></div>
+  </div>
+
+  <h2>Visual overview</h2>
   <div class="slice-bar">
     <label>Harness <select id="slice-harness"><option value="">All harnesses</option></select></label>
     <label>Model <select id="slice-model"><option value="">All models</option></select></label>
@@ -910,12 +1033,12 @@ function buildTreeOrder(spans) {{
 function buildMermaidSource(trace) {{
   const lines = ["flowchart LR"];
   lines.push("  classDef agent fill:#9fb6b5,color:#383431,stroke:#5c564f");
-  lines.push("  classDef turn fill:#b6b8a7,color:#383431,stroke:#5c564f");
-  lines.push("  classDef generation fill:#a8b6ac,color:#383431,stroke:#5c564f");
-  lines.push("  classDef skill fill:#baa8b2,color:#383431,stroke:#5c564f");
-  lines.push("  classDef subagent fill:#ceaea0,color:#383431,stroke:#5c564f");
+  lines.push("  classDef turn fill:#e6d6ac,color:#383431,stroke:#5c564f");
+  lines.push("  classDef generation fill:#baa8b2,color:#383431,stroke:#5c564f");
+  lines.push("  classDef skill fill:#bce0cc,color:#383431,stroke:#5c564f");
+  lines.push("  classDef subagent fill:#f6ccb2,color:#383431,stroke:#5c564f");
   lines.push("  classDef tool fill:#b0b6be,color:#383431,stroke:#5c564f");
-  lines.push("  classDef hook fill:#e6d6ac,color:#383431,stroke:#5c564f");
+  lines.push("  classDef hook fill:#ceaea0,color:#383431,stroke:#5c564f");
   lines.push("  classDef err fill:#f3ba9e,color:#383431,stroke:#9c5f45");
 
   if (mermaidMode === "compact") {{
@@ -1121,11 +1244,13 @@ function matchesSlice(item, sl) {{
 }}
 
 function renderTraceList() {{
+  const bounds = getTimeBounds();
   const sl = getSlice();
   const q = document.getElementById("filter-search").value.toLowerCase().trim();
   const mode = document.getElementById("filter-mode").value;
   const patFilter = document.getElementById("filter-pattern").value;
   const filtered = TELEMETRY.traces.filter(t => {{
+    if (!inTimeRange(t.started_at, bounds)) return false;
     if (!matchesSlice(t, sl)) return false;
     if (mode === "skills" && !t.skills.length) return false;
     if (mode === "errors" && !t.errors) return false;
@@ -1169,20 +1294,72 @@ function renderTraceList() {{
   }}
 }}
 
-function renderPlotlyCharts() {{
+function getTimeBounds() {{
+  const mode = (document.getElementById("time-range") || {{}}).value || "all";
+  if (mode === "all") return {{ start: null, end: null }};
+  const now = Date.now();
+  if (mode === "24h") return {{ start: now - 24 * 3600 * 1000, end: null }};
+  if (mode === "7d") return {{ start: now - 7 * 24 * 3600 * 1000, end: null }};
+  if (mode === "30d") return {{ start: now - 30 * 24 * 3600 * 1000, end: null }};
+  const f = (document.getElementById("time-from") || {{}}).value;
+  const t = (document.getElementById("time-to") || {{}}).value;
+  return {{
+    start: f ? Date.parse(f + "T00:00:00Z") : null,
+    end: t ? Date.parse(t + "T23:59:59Z") : null,
+  }};
+}}
+
+function inTimeRange(tsStr, bounds) {{
+  if (!bounds.start && !bounds.end) return true;
+  if (!tsStr) return false;
+  const ms = Date.parse(tsStr);
+  if (Number.isNaN(ms)) return false;
+  if (bounds.start && ms < bounds.start) return false;
+  if (bounds.end && ms > bounds.end) return false;
+  return true;
+}}
+
+function renderKpis() {{
+  const bounds = getTimeBounds();
   const sl = getSlice();
-  const patSessions = ((TELEMETRY.patterns && TELEMETRY.patterns.sessions) || []).filter(s => matchesSlice(s, sl));
-  const routeSessions = (TELEMETRY.routes || []).filter(r => matchesSlice(r, sl));
+  const allSess = TELEMETRY.session_index || [];
+  const filtered = allSess.filter(s => inTimeRange(s.started_at, bounds) && matchesSlice(s, sl));
+  const sessions = filtered.length;
+  const spans = filtered.reduce((acc, s) => acc + (s.spans || 0), 0);
+  const tools = filtered.reduce((acc, s) => acc + (s.tool_calls || 0), 0);
+  const withSkill = filtered.filter(s => s.has_skill).length;
+  const trigRate = sessions ? ((withSkill / sessions) * 100).toFixed(1) : "0.0";
+  const rTrig = filtered.filter(s => s.route_verdict && s.route_verdict !== "untriggered").length;
+  const rComp = filtered.filter(s => s.route_verdict === "compliant").length;
+  const rRate = rTrig ? ((rComp / rTrig) * 100).toFixed(1) : "0.0";
+  const labeled = filtered.filter(s => s.labeled).length;
+
+  document.getElementById("kpi-sessions").textContent = sessions;
+  document.getElementById("kpi-spans").textContent = spans;
+  document.getElementById("kpi-tools").textContent = tools;
+  document.getElementById("kpi-skill-rate").textContent = `${{trigRate}}%`;
+  document.getElementById("kpi-route").textContent = `${{rComp}}/${{rTrig}} (${{rRate}}%)`;
+  document.getElementById("kpi-labeled").textContent = labeled;
+  document.getElementById("time-summary").textContent = `${{sessions}} / ${{allSess.length}} sessions in period`;
+}}
+
+function renderPlotlyCharts() {{
+  const bounds = getTimeBounds();
+  const sl = getSlice();
+  const tsBySession = Object.fromEntries((TELEMETRY.session_index || []).map(s => [s.session_id, s.started_at]));
+  const patSessions = ((TELEMETRY.patterns && TELEMETRY.patterns.sessions) || []).filter(s => matchesSlice(s, sl) && inTimeRange(tsBySession[s.session_id], bounds));
+  const routeSessions = (TELEMETRY.routes || []).filter(r => matchesSlice(r, sl) && inTimeRange(tsBySession[r.session_id], bounds));
   document.getElementById("slice-summary").textContent = `${{patSessions.length}} sessions in slice`;
 
   if (!window.Plotly) {{
     ["chart-patterns", "chart-routes", "chart-skills", "chart-tools"].forEach(id => {{
-      document.getElementById(id).innerHTML = '<div class="muted" style="padding:12px;">Plotly CDN unavailable offline.</div>';
+      document.getElementById(id).innerHTML = '<div class="muted" style="padding:12px;">Chart library unavailable offline.</div>';
     }});
     return;
   }}
-  const cfg = {{ displayModeBar: false, responsive: true }};
-  const baseLayout = {{ margin: {{ t: 12, r: 16, b: 42, l: 48 }}, paper_bgcolor: "#fff", plot_bgcolor: "#fff", font: {{ family: "Arial, sans-serif", size: 11.5 }} }};
+  const cfg = {{ displayModeBar: true, displaylogo: false, responsive: true, scrollZoom: true, modeBarButtonsToRemove: ["lasso2d", "select2d"] }};
+  const barLine = {{ color: "#383431", width: 1 }};
+  const baseLayout = {{ margin: {{ t: 44, r: 16, b: 48, l: 52 }}, paper_bgcolor: "#fffdfa", plot_bgcolor: "#fbf9f6", dragmode: "pan", font: {{ family: "Arial, sans-serif", size: 11.5, color: "#383431" }}, xaxis: {{ automargin: true }}, yaxis: {{ automargin: true }} }};
 
   const fMap = {{}}, tMap = {{}};
   for (const s of patSessions) {{
@@ -1198,20 +1375,26 @@ function renderPlotlyCharts() {{
       type: "bar", orientation: "h",
       y: allPats.map(p => p.name),
       x: allPats.map(p => p.count),
-      marker: {{ color: allPats.map(p => p.color) }}
-    }}], {{ ...baseLayout, margin: {{ t: 10, r: 16, b: 36, l: 165 }} }}, cfg);
+      marker: {{ color: allPats.map(p => p.color), line: barLine }}
+    }}], {{ ...baseLayout, margin: {{ t: 14, r: 16, b: 36, l: 165 }} }}, cfg);
   }} else {{
     document.getElementById("chart-patterns").innerHTML = '<div class="muted" style="padding:12px;">No failure or thinking patterns in this slice.</div>';
   }}
 
+  const shortModelLabel = (model, effort) => {{
+    let m = (model || "-").split("/").pop();
+    m = m.replace(/-\\d{{8}}$/, "").replace(/[-_](Q\\d+[_A-Z0-9]*|GGUF|FP\\d+|BF16)$/i, "");
+    if (m.length > 22) m = m.slice(0, 21) + "…";
+    return effort && effort !== "-" ? `${{m}} · ${{effort}}` : m;
+  }};
   const byBucket = {{}};
   for (const r of routeSessions) {{
-    const key = `${{r.model || "-"}} (${{r.reasoning_effort || "-"}})`;
-    if (!byBucket[key]) byBucket[key] = {{ compliant: 0, partial: 0, deviated: 0, untriggered: 0 }};
-    byBucket[key][r.verdict] = (byBucket[key][r.verdict] || 0) + 1;
+    const fullKey = `${{r.model || "-"}} (${{r.reasoning_effort || "-"}})`;
+    if (!byBucket[fullKey]) byBucket[fullKey] = {{ label: shortModelLabel(r.model, r.reasoning_effort), compliant: 0, partial: 0, deviated: 0, untriggered: 0 }};
+    byBucket[fullKey][r.verdict] = (byBucket[fullKey][r.verdict] || 0) + 1;
   }}
-  const bNames = Object.keys(byBucket);
-  if (bNames.length) {{
+  const bKeys = Object.keys(byBucket);
+  if (bKeys.length) {{
     const verdicts = [
       ["compliant", "#bce0cc"],
       ["partial", "#e6d6ac"],
@@ -1219,30 +1402,60 @@ function renderPlotlyCharts() {{
       ["untriggered", "#b0b6be"],
     ];
     Plotly.newPlot("chart-routes", verdicts.map(([v, color]) => ({{
-      type: "bar", name: v, x: bNames, y: bNames.map(b => byBucket[b][v] || 0), marker: {{ color }}
-    }})), {{ ...baseLayout, barmode: "stack", legend: {{ orientation: "h", y: 1.15 }} }}, cfg);
+      type: "bar",
+      name: v,
+      x: bKeys.map(k => byBucket[k].label),
+      y: bKeys.map(k => byBucket[k][v] || 0),
+      customdata: bKeys,
+      hovertemplate: "<b>%{{customdata}}</b><br>" + v + ": %{{y}}<extra></extra>",
+      marker: {{ color, line: barLine }}
+    }})), {{ ...baseLayout, barmode: "stack", margin: {{ t: 48, r: 16, b: 80, l: 56 }}, xaxis: {{ tickangle: -30, automargin: true }}, yaxis: {{ title: {{ text: "Sessions" }}, rangemode: "tozero", tickformat: "d", automargin: true }}, legend: {{ orientation: "h", x: 0, y: 1.12 }} }}, cfg);
   }} else {{
     document.getElementById("chart-routes").innerHTML = '<div class="muted" style="padding:12px;">No route records in this slice.</div>';
   }}
 
-  const topSkills = TELEMETRY.skills.slice(0, 12).reverse();
+  const skillMap = {{}};
+  for (const s of (TELEMETRY.daily_skills || TELEMETRY.skills || [])) {{
+    if (sl.harness && s.harness !== sl.harness) continue;
+    if (s.day && !inTimeRange(s.day + "T12:00:00Z", bounds)) continue;
+    skillMap[s.skill_name] = (skillMap[s.skill_name] || 0) + (s.calls || 0);
+  }}
+  const topSkills = Object.entries(skillMap)
+    .map(([skill_name, calls]) => ({{ skill_name, calls }}))
+    .sort((a, b) => b.calls - a.calls)
+    .slice(0, 12)
+    .reverse();
   if (topSkills.length) {{
     Plotly.newPlot("chart-skills", [{{
       type: "bar", orientation: "h",
       y: topSkills.map(s => s.skill_name),
       x: topSkills.map(s => s.calls),
-      marker: {{ color: "#baa8b2" }}
-    }}], {{ ...baseLayout, margin: {{ t: 10, r: 16, b: 36, l: 130 }} }}, cfg);
+      text: topSkills.map(s => s.calls),
+      textposition: "outside",
+      cliponaxis: false,
+      marker: {{ color: "#baa8b2", line: barLine }}
+    }}], {{ ...baseLayout, margin: {{ t: 44, r: 32, b: 36, l: 130 }}, xaxis: {{ nticks: 10, rangemode: "tozero", tickformat: "d", automargin: true }} }}, cfg);
   }} else {{
-    document.getElementById("chart-skills").innerHTML = '<div class="muted" style="padding:12px;">No skill invocations recorded.</div>';
+    document.getElementById("chart-skills").innerHTML = '<div class="muted" style="padding:12px;">No skill invocations in this period.</div>';
   }}
 
-  const topTools = TELEMETRY.tools.slice(0, 12);
+  const toolMap = {{}};
+  for (const t of (TELEMETRY.daily_tools || TELEMETRY.tools || [])) {{
+    if (sl.harness && t.harness !== sl.harness) continue;
+    if (t.day && !inTimeRange(t.day + "T12:00:00Z", bounds)) continue;
+    const k = t.tool_name;
+    if (!toolMap[k]) toolMap[k] = {{ tool_name: k, calls: 0, failures: 0 }};
+    toolMap[k].calls += (t.calls || 0);
+    toolMap[k].failures += (t.failures || 0);
+  }}
+  const topTools = Object.values(toolMap).sort((a, b) => b.calls - a.calls).slice(0, 12);
   if (topTools.length) {{
     Plotly.newPlot("chart-tools", [
-      {{ type: "bar", name: "Calls", x: topTools.map(t => t.tool_name), y: topTools.map(t => t.calls), marker: {{ color: "#a8b6ac" }} }},
-      {{ type: "bar", name: "Failures", x: topTools.map(t => t.tool_name), y: topTools.map(t => t.failures || 0), marker: {{ color: "#f3ba9e" }} }}
-    ], {{ ...baseLayout, barmode: "group", legend: {{ orientation: "h", y: 1.15 }} }}, cfg);
+      {{ type: "bar", name: "Calls", x: topTools.map(t => t.tool_name), y: topTools.map(t => t.calls), marker: {{ color: "#a8b6ac", line: barLine }} }},
+      {{ type: "bar", name: "Failures", x: topTools.map(t => t.tool_name), y: topTools.map(t => t.failures || 0), marker: {{ color: "#f3ba9e", line: barLine }} }}
+    ], {{ ...baseLayout, barmode: "group", margin: {{ t: 48, r: 16, b: 64, l: 56 }}, xaxis: {{ tickangle: -30, automargin: true }}, yaxis: {{ title: {{ text: "Count" }}, rangemode: "tozero", automargin: true }}, legend: {{ orientation: "h", x: 0, y: 1.12 }} }}, cfg);
+  }} else {{
+    document.getElementById("chart-tools").innerHTML = '<div class="muted" style="padding:12px;">No tool calls recorded in this slice.</div>';
   }}
 }}
 
@@ -1290,16 +1503,26 @@ window.addEventListener("DOMContentLoaded", () => {{
   fillSel("slice-model", mSet);
   fillSel("slice-effort", eSet);
 
-  const onSliceChange = () => {{ renderPlotlyCharts(); renderTraceList(); }};
+  const onSliceChange = () => {{ renderKpis(); renderPlotlyCharts(); renderTraceList(); }};
+  document.getElementById("time-range").addEventListener("change", () => {{
+    const isCustom = document.getElementById("time-range").value === "custom";
+    document.getElementById("custom-dates").style.display = isCustom ? "flex" : "none";
+    onSliceChange();
+  }});
+  document.getElementById("time-from").addEventListener("change", onSliceChange);
+  document.getElementById("time-to").addEventListener("change", onSliceChange);
   document.getElementById("slice-harness").addEventListener("change", onSliceChange);
   document.getElementById("slice-model").addEventListener("change", onSliceChange);
   document.getElementById("slice-effort").addEventListener("change", onSliceChange);
   document.getElementById("slice-reset").addEventListener("click", () => {{
+    document.getElementById("time-range").value = "all";
+    document.getElementById("custom-dates").style.display = "none";
     document.getElementById("slice-harness").value = "";
     document.getElementById("slice-model").value = "";
     document.getElementById("slice-effort").value = "";
     onSliceChange();
   }});
+  renderKpis();
 
   document.getElementById("filter-search").addEventListener("input", renderTraceList);
   document.getElementById("filter-mode").addEventListener("change", renderTraceList);

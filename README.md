@@ -1,8 +1,14 @@
 # agent-eval-telemetry
 
-Local OpenTelemetry trace store, skill audit, and canary evaluator for GitHub Copilot CLI and Claude Code.
+Local OpenTelemetry trace store, skill audit, route compliance grader, and canary evaluator for Antigravity (`agy`), Pi (`pi`), GitHub Copilot CLI, and Claude Code.
 
 This tool uses only the Python standard library and SQLite. It needs no Docker containers, no background database, and almost no idle RAM on an 8 GB machine.
+
+## Dashboard preview
+
+![Dashboard overview with period filter, KPI cards, and interactive charts](docs/screenshots/dashboard-overview.png)
+
+![Interactive trace explorer with execution waterfall, Mermaid route graph, and span inspector](docs/screenshots/trace-explorer.png)
 
 ## What it measures
 
@@ -114,16 +120,16 @@ python3 -m agent_eval.cli export-judge-dataset --out out/judge_dataset.jsonl
 
 ### 6. Build the interactive HTML dashboard
 
-Generate a static report with Plotly charts, Langfuse-style execution waterfalls, zoomable Mermaid route graphs, readable transcripts, and per-session route audits:
+Generate a static report with zoomable interactive charts, Langfuse-style execution waterfalls, zoomable Mermaid route graphs, readable transcripts, and per-session route audits:
 
 ```sh
 python3 -m agent_eval.cli build-dashboard \
-  --route-spec fixtures/routes/pstack_route.json \
+  --route-spec fixtures/routes/multi_harness_route.json \
   --out out/dashboard.html
 open out/dashboard.html
 ```
 
-Use the top **Harness / Model / Reasoning Effort** filter bar to slice failure modes, thinking patterns, route compliance, and traces by model and effort.
+Use the top **Period** (`All time`, `Last 24h`, `Last 7d`, `Last 30d`, `Custom range`) and **Harness / Model / Reasoning Effort** filter bars to slice KPIs, failure modes, thinking patterns, route compliance, and traces.
 
 ### 7. Sanitise transcripts and local databases
 
