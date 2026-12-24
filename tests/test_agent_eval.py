@@ -417,7 +417,7 @@ class TestAgentEvalTelemetry(unittest.TestCase):
         self.assertIn("[REDACTED:email]", clean)
         self.assertIn("~/", clean)
         self.assertIn("Next step is CLI.", clean)
-        self.assertIn("candid_org_critique", hits)
+        self.assertIn("candid_language", hits)
 
         with TemporaryDirectory() as tmp:
             conn = connect(Path(tmp) / "t.db")

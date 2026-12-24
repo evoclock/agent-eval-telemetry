@@ -1,8 +1,8 @@
 {
-  "description": "Editable sanitisation rules applied to transcripts, span attributes, and LLM-judge exports. Add personal or org-specific rules to ~/.agent-eval/sanitize_rules.local.json.",
+  "description": "Editable sanitisation rules applied to transcripts, span attributes, and LLM-judge exports. Add personal rules to ~/.agent-eval/sanitize_rules.local.json.",
   "rules": [
     {
-      "name": "candid_org_critique",
+      "name": "candid_language",
       "pattern": "[^.!?\\n]*\\b(?:myopic|idiotic|stupid|braindead|incompetent|useless policy|broken policy|do not trust|don't trust)\\b[^.!?\\n]*[.!?]?",
       "replacement": "[REDACTED:candid-remark]"
     },

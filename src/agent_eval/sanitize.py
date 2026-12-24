@@ -29,7 +29,7 @@ DEFAULT_RULES: list[dict[str, str]] = [
         "replacement": "~/",
     },
     {
-        "name": "candid_org_critique",
+        "name": "candid_language",
         "pattern": r"[^.!?\n]*\b(?:myopic|idiotic|stupid|braindead|incompetent|useless policy|broken policy|do not trust|don't trust)\b[^.!?\n]*[.!?]?",
         "replacement": "[REDACTED:candid-remark]",
     },
