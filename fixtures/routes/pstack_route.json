@@ -1,0 +1,37 @@
+{
+  "name": "pstack-standard-route",
+  "description": "Checks whether a coding session invoked a prescribed skill or recipe before editing files and ran a verification command after the final edit.",
+  "trigger": {
+    "tool": "^(edit|create|Write|Edit)$"
+  },
+  "expected_sequence": [
+    {
+      "label": "invoke recipe or skill",
+      "match": { "skill": ".+" },
+      "required": true
+    },
+    {
+      "label": "modify workspace",
+      "match": { "tool": "^(edit|create|Write|Edit)$" },
+      "required": true
+    },
+    {
+      "label": "run shell verification",
+      "match": { "tool": "^(bash|Bash)$" },
+      "required": true
+    }
+  ],
+  "ordering_rules": [
+    {
+      "label": "skill before first edit",
+      "before": { "tool": "^(edit|create|Write|Edit)$" },
+      "require": { "skill": ".+" }
+    },
+    {
+      "label": "verification after last edit",
+      "after": { "tool": "^(edit|create|Write|Edit)$" },
+      "require": { "tool": "^(bash|Bash)$" }
+    }
+  ],
+  "forbidden_steps": []
+}
