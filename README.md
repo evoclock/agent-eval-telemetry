@@ -10,6 +10,8 @@ This tool uses only the Python standard library and SQLite. It needs no Docker c
 
 ![Interactive trace explorer with execution waterfall, Mermaid route graph, and span inspector](docs/screenshots/trace-explorer.png)
 
+![Per-session route compliance table across agy, pi, claude-code, and copilot-cli](docs/screenshots/route-compliance.png)
+
 ## What it measures
 
 - **Skill and recipe trigger rates:** how often sessions invoke skills such as `poteto-mode` or `pstack` workflows.
