@@ -10,6 +10,7 @@ from pathlib import Path
 from agent_eval.canaries.runner import run_canary_file
 from agent_eval.dashboard import collect_metrics, render_dashboard
 from agent_eval.db import connect, upsert_annotation
+from agent_eval.ingest.antigravity import ingest_agy_transcripts
 from agent_eval.ingest.claude_code import (
     ingest_claude_otel,
     ingest_claude_transcripts,
@@ -20,6 +21,7 @@ from agent_eval.ingest.copilot_otel import (
     ingest_otel_jsonl,
 )
 from agent_eval.ingest.otlp_sink import create_server
+from agent_eval.ingest.pi import ingest_pi_sessions
 from agent_eval.patterns import (
     export_judge_dataset_jsonl,
     export_triage_markdown,
@@ -46,6 +48,12 @@ def main(argv: list[str] | None = None) -> int:
     p_cl.add_argument("--otel", type=Path, help="Path to OTLP traces.jsonl from serve-otlp.")
     p_cl.add_argument("--projects", type=Path, help="Path to ~/.claude/projects directory.")
     p_cl.add_argument("--hooks", type=Path, help="Path to hook JSONL file.")
+
+    p_agy = sub.add_parser("ingest-agy", help="Ingest Antigravity (agy) conversation transcripts.")
+    p_agy.add_argument("--brain", type=Path, default=Path.home() / ".gemini" / "antigravity-cli" / "brain", help="Path to ~/.gemini/antigravity-cli/brain directory or a transcript.jsonl file.")
+
+    p_pi = sub.add_parser("ingest-pi", help="Ingest Pi coding agent session JSONL files.")
+    p_pi.add_argument("--sessions", type=Path, default=Path.home() / ".pi" / "agent" / "sessions", help="Path to ~/.pi/agent/sessions directory or a session .jsonl file.")
 
     p_srv = sub.add_parser("serve-otlp", help="Run loopback-only OTLP HTTP/JSON sink (~15 MB RAM).")
     p_srv.add_argument("--out-dir", type=Path, default=Path.home() / ".agent-eval" / "otlp")
@@ -132,6 +140,14 @@ def main(argv: list[str] | None = None) -> int:
             if args.hooks:
                 out["hooks"] = ingest_hook_log(conn, args.hooks)
             print(json.dumps(out, indent=2))
+            return 0
+
+        if args.cmd == "ingest-agy":
+            print(json.dumps(ingest_agy_transcripts(conn, args.brain), indent=2))
+            return 0
+
+        if args.cmd == "ingest-pi":
+            print(json.dumps(ingest_pi_sessions(conn, args.sessions), indent=2))
             return 0
 
         if args.cmd == "run-canaries":

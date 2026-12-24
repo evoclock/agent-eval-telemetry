@@ -440,6 +440,111 @@ class TestAgentEvalTelemetry(unittest.TestCase):
             self.assertNotIn("myopic", stored)
             conn.close()
 
+    def test_agy_and_pi_ingestors(self) -> None:
+        from agent_eval.ingest.antigravity import ingest_agy_transcripts
+        from agent_eval.ingest.pi import ingest_pi_sessions
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            conn = connect(root / "eval.db")
+
+            # Synthetic agy transcript
+            agy_log = root / "brain" / "conv-agy-1" / ".system_generated" / "logs" / "transcript.jsonl"
+            agy_log.parent.mkdir(parents=True, exist_ok=True)
+            agy_log.write_text(
+                "\n".join(
+                    [
+                        json.dumps({
+                            "step_index": 0,
+                            "type": "USER_INPUT",
+                            "created_at": "2026-12-24T00:00:00Z",
+                            "content": "Check repo and run tests",
+                        }),
+                        json.dumps({
+                            "step_index": 1,
+                            "type": "PLANNER_RESPONSE",
+                            "status": "DONE",
+                            "created_at": "2026-12-24T00:00:01Z",
+                            "model": "gemini-4-neon-low",
+                            "input_tokens": 1200,
+                            "output_tokens": 150,
+                            "thinking": "Reading skill first.",
+                            "tool_calls": [
+                                {"name": "read_file", "args": {"Path": "/home/u/.agents/skills/cf-cli/SKILL.md"}},
+                                {"name": "run_command", "args": {"CommandLine": "pytest"}},
+                            ],
+                        }),
+                        json.dumps({
+                            "step_index": 2,
+                            "type": "GENERIC",
+                            "status": "DONE",
+                            "exit_code": 0,
+                            "created_at": "2026-12-24T00:00:02Z",
+                            "content": "ok",
+                        }),
+                    ]
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            agy_stats = ingest_agy_transcripts(conn, root / "brain")
+            self.assertEqual(agy_stats["sessions"], 1)
+            self.assertEqual(agy_stats["tool_calls"], 2)
+            agy_skill = conn.execute(
+                "SELECT skill_name FROM tool_calls WHERE harness='agy' AND skill_name IS NOT NULL"
+            ).fetchone()[0]
+            self.assertEqual(agy_skill, "cf-cli")
+
+            # Synthetic pi session
+            pi_log = root / "pi-sessions" / "proj" / "session-pi-1.jsonl"
+            pi_log.parent.mkdir(parents=True, exist_ok=True)
+            pi_log.write_text(
+                "\n".join(
+                    [
+                        json.dumps({"type": "session", "id": "pi-sess-1", "cwd": "/tmp/demo", "timestamp": "2026-12-24T01:00:00Z"}),
+                        json.dumps({"type": "model_change", "modelId": "claude-sonnet-4", "timestamp": "2026-12-24T01:00:00Z"}),
+                        json.dumps({"type": "thinking_level_change", "thinkingLevel": "high", "timestamp": "2026-12-24T01:00:00Z"}),
+                        json.dumps({
+                            "type": "message",
+                            "id": "m1",
+                            "timestamp": "2026-12-24T01:00:01Z",
+                            "message": {"role": "user", "content": [{"type": "text", "text": "Fix tests"}]},
+                        }),
+                        json.dumps({
+                            "type": "message",
+                            "id": "m2",
+                            "timestamp": "2026-12-24T01:00:02Z",
+                            "message": {
+                                "role": "assistant",
+                                "model": "claude-sonnet-4",
+                                "durationMs": 420,
+                                "usage": {"input": 500, "output": 80, "cost": {"total": 0.01}},
+                                "content": [
+                                    {"type": "toolCall", "id": "tc1", "name": "bash", "arguments": {"command": "pytest"}}
+                                ],
+                            },
+                        }),
+                        json.dumps({
+                            "type": "message",
+                            "id": "m3",
+                            "timestamp": "2026-12-24T01:00:03Z",
+                            "message": {"role": "toolResult", "toolCallId": "tc1", "isError": True, "content": "1 failed"},
+                        }),
+                    ]
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            pi_stats = ingest_pi_sessions(conn, root / "pi-sessions")
+            self.assertEqual(pi_stats["sessions"], 1)
+            self.assertEqual(pi_stats["tool_calls"], 1)
+            pi_sess = conn.execute("SELECT model, reasoning_effort FROM sessions WHERE session_id='pi-sess-1'").fetchone()
+            self.assertEqual(pi_sess["model"], "claude-sonnet-4")
+            self.assertEqual(pi_sess["reasoning_effort"], "high")
+            pi_tc = conn.execute("SELECT success FROM tool_calls WHERE call_id='tc1'").fetchone()
+            self.assertEqual(pi_tc["success"], 0)
+            conn.close()
+
 
 if __name__ == "__main__":
     unittest.main()

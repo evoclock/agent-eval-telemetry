@@ -62,6 +62,18 @@ python3 -m agent_eval.cli ingest-claude \
   --projects "$HOME/.claude/projects"
 ```
 
+### 2b. Capture Antigravity (`agy`) and Pi (`pi`) transcripts
+
+Ingest local Antigravity conversation transcripts and Pi session logs directly:
+
+```sh
+python3 -m agent_eval.cli ingest-agy \
+  --brain "$HOME/.gemini/antigravity-cli/brain"
+
+python3 -m agent_eval.cli ingest-pi \
+  --sessions "$HOME/.pi/agent/sessions"
+```
+
 ### 3. Run canary checks
 
 Define expected outputs, sentinel values, immutable files, and forbidden patterns in a JSON spec (see `fixtures/canaries/sample_data_canary.json`).
