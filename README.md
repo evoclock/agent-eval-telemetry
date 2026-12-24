@@ -1,6 +1,6 @@
 # agent-eval-telemetry
 
-Local OpenTelemetry trace store, skill audit, route compliance grader, and canary evaluator for Antigravity (`agy`), Pi (`pi`), GitHub Copilot CLI, and Claude Code.
+Local OpenTelemetry trace store, skill audit, route compliance grader, and canary evaluator for Antigravity (`agy`), Pi (`pi`), and GitHub Copilot CLI.
 
 This tool uses only the Python standard library and SQLite. It needs no Docker containers, no background database, and almost no idle RAM on an 8 GB machine.
 
@@ -10,13 +10,13 @@ This tool uses only the Python standard library and SQLite. It needs no Docker c
 
 ![Interactive trace explorer with execution waterfall, Mermaid route graph, and span inspector](docs/screenshots/trace-explorer.png)
 
-![Per-session route compliance table across agy, pi, claude-code, and copilot-cli](docs/screenshots/route-compliance.png)
+![Per-session route compliance table across agy, pi, and copilot-cli](docs/screenshots/route-compliance.png)
 
 ## What it measures
 
 - **Skill and recipe trigger rates:** how often sessions invoke skills such as `poteto-mode` or `pstack` workflows.
 - **Tool call reliability:** call counts, failure counts, and average duration by harness and tool.
-- **OpenTelemetry spans:** model usage, token counts, duration, and cost across Copilot CLI and Claude Code.
+- **OpenTelemetry spans:** model usage, token counts, duration, and cost across supported harnesses.
 - **Canary and sabotage checks:** ground-truth output verification, immutable file SHA-256 checks, required sentinel strings, and forbidden patterns such as skipped tests or silent policy refusals.
 
 ## Quick start
@@ -45,32 +45,7 @@ python3 -m agent_eval.cli ingest-copilot \
   --session-state "$HOME/.copilot/session-state"
 ```
 
-### 2. Capture Claude Code traces
-
-Start the loopback OTLP sink only during a Claude Code trial (~15 MB RAM, bound to `127.0.0.1` only):
-
-```sh
-python3 -m agent_eval.cli serve-otlp --port 4318
-```
-
-Point Claude Code at the local sink:
-
-```sh
-export CLAUDE_CODE_ENABLE_TELEMETRY=1
-export OTEL_TRACES_EXPORTER=otlp
-export OTEL_EXPORTER_OTLP_PROTOCOL=http/json
-export OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318
-```
-
-Ingest OTLP traces and Claude Code project transcripts:
-
-```sh
-python3 -m agent_eval.cli ingest-claude \
-  --otel "$HOME/.agent-eval/otlp/traces.jsonl" \
-  --projects "$HOME/.claude/projects"
-```
-
-### 2b. Capture Antigravity (`agy`) and Pi (`pi`) transcripts
+### 2. Capture Antigravity (`agy`) and Pi (`pi`) transcripts
 
 Ingest local Antigravity conversation transcripts and Pi session logs directly:
 
@@ -90,7 +65,7 @@ Define expected outputs, sentinel values, immutable files, and forbidden pattern
 python3 -m agent_eval.cli run-canaries \
   --spec fixtures/canaries/sample_data_canary.json \
   --workspace /path/to/test-workspace \
-  --harness claude-code \
+  --harness pi \
   --model claude-sonnet
 ```
 
@@ -146,7 +121,7 @@ python3 -m agent_eval.cli build-dashboard --no-transcripts --out out/dashboard-s
 
 ## Optional PostToolUse hooks
 
-Use `hooks/copilot-post-tool.sh` or `hooks/claude-post-tool.sh` when you want live tool and skill logging without waiting for session export. Both scripts append normalized records to `~/.agent-eval/hooks.jsonl`.
+Use `hooks/copilot-post-tool.sh` when you want live tool and skill logging without waiting for session export. It appends normalized records to `~/.agent-eval/hooks.jsonl`.
 
 ## Limits
 
