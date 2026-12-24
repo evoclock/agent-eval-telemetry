@@ -106,7 +106,7 @@ Use the top **Period** (`All time`, `Last 24h`, `Last 7d`, `Last 30d`, `Custom r
 
 ### 7. Sanitise transcripts and local databases
 
-`build-dashboard` and `export-judge-dataset` redact secrets, emails, local user paths, profanity, and candid organisational remarks by default using `fixtures/sanitize_rules.json` (plus optional local rules in `~/.agent-eval/sanitize_rules.local.json`).
+`build-dashboard` and `export-judge-dataset` redact secrets, emails, local user paths, profanity, and candid language by default using `fixtures/sanitize_rules.json` (plus optional local rules in `~/.agent-eval/sanitize_rules.local.json`).
 
 Scrub an existing SQLite database in place or omit transcripts completely from a shareable dashboard:
 
