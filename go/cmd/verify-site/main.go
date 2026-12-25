@@ -73,7 +73,7 @@ func run() error {
 		if !bytes.Contains(dom, []byte(canaries.GUID)) {
 			return fmt.Errorf("%s missing shared canary marker", page)
 		}
-		ids := []string{"chart-faultline-dumbbell", "chart-faultline-bars"}
+		ids := []string{"chart-faultline-rates", "chart-faultline-bars"}
 		if page == "index" {
 			ids = append([]string{"chart-patterns", "chart-routes", "chart-skills", "chart-tools", "chart-beeswarm"}, ids...)
 		}

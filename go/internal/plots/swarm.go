@@ -137,8 +137,9 @@ func Beeswarm(sessions []telemetry.Session) Chart {
 		map[string]any{"geom": "point", "mapping": map[string]string{"fill": "failure"}, "shape": 21, "color": "#383431", "stroke": .25, "size": 1.6},
 	}
 	spec := base(map[string]any{"x": xs, "y": ys, "failure": colors, "model": modelCol, "session_id": ids}, map[string]string{"x": "x", "y": "y"}, layers)
-	spec["scales"] = []any{map[string]any{"aesthetic": "x", "limits": []float64{0, maxX}, "expand": []int{0, 0}, "name": "log10(1 + tool calls per session)"}, map[string]any{"aesthetic": "y", "limits": []float64{0, span}, "expand": []int{0, 0}, "breaks": centers, "labels": labels, "name": "Model"}, map[string]any{"aesthetic": "fill", "scale_mapper_kind": "color_gradient", "low": "#baa8b2", "high": "#f3ba9e", "limits": []int{0, 1}, "name": "Tool-failure rate", "guide": "colorbar"}}
+	spec["scales"] = []any{map[string]any{"aesthetic": "x", "limits": []float64{0, maxX}, "expand": []int{0, 0}, "name": "log10(1 + tool calls per session)"}, map[string]any{"aesthetic": "y", "limits": []float64{0, span}, "expand": []int{0, 0}, "breaks": centers, "labels": labels, "name": "Model"}, map[string]any{"aesthetic": "fill", "scale_mapper_kind": "color_gradient", "low": "#baa8b2", "high": "#f3ba9e", "limits": []int{0, 1}, "name": "", "guide": "colorbar"}}
 	spec["ggsize"] = map[string]any{"width": 1120, "height": int(math.Ceil(span)) + 110}
-	spec["theme"].(map[string]any)["legend_position"] = "right"
-	return Chart{"chart-beeswarm", "Session distribution · SHAP-style beeswarm", "Top 8 models by session count; deterministic quantile cap 150 points/model. X = log10(1 + calls), colour = failure fraction. Pale IQR bars and median ticks summarize all sessions; not SHAP attribution values.", spec}
+	spec["theme"].(map[string]any)["legend_position"] = "top"
+	spec["guides"] = map[string]any{"fill": map[string]any{"name": "colorbar", "direction": "horizontal", "title_position": "top", "barwidth": 180, "barheight": 8}}
+	return Chart{"chart-beeswarm", "Session distribution by model", "Top 8 models by session count; deterministic quantile cap 150 points/model. X = log10(1 + calls), colour = failure fraction. Pale IQR bars and median ticks summarize all sessions.", spec}
 }

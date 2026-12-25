@@ -9,7 +9,7 @@ function barSpec(points,position='stack'){
  const keys=[...new Set(points.map(p=>p.group))];
  const colors={Failure:'#f3ba9e',Thinking:'#baa8b2',compliant:'#bce0cc',partial:'#e6d6ac',deviated:'#f3ba9e',untriggered:'#b0b6be','Skill calls':'#baa8b2',Calls:'#a8b6ac',Failures:'#f3ba9e'};
  const labels=[...new Set(points.map(p=>p.label))];
- return {kind:'plot',data:{label:points.map(p=>p.label),count:points.map(p=>p.count),group:points.map(p=>p.group)},mapping:{x:'label',y:'count',fill:'group'},layers:[{geom:'bar',stat:'identity',position,color:'#383431',size:.3}],coord:{name:'flip'},scales:[{aesthetic:'fill',limits:keys,values:keys.map(k=>colors[k]||'#b0b6be'),name:''},{aesthetic:'x',breaks:labels,labels:labels.map(l=>{const i=l.lastIndexOf(' · ');if(i>=0){let model=l.slice(0,i).split('/').pop().replace(/-\d{8}$/,'');if(model.length>22)model=model.slice(0,21)+'…';return model+' · '+l.slice(i+3);}return l.length>34?l.slice(0,32)+'…':l;}),name:''},{aesthetic:'y',name:'Count'}],theme:{name:'minimal',text:{family:'Arial',color:'#383431',size:11},plot_background:{fill:'#fffdfa',color:'#fffdfa'},panel_background:{fill:'#fffdfa',color:'#fffdfa'},panel_grid_major:{color:'#e3deda',size:.5,linetype:'solid'},panel_grid_minor:{blank:true},legend_position:'top',legend_direction:'horizontal',plot_margin:[8,16,8,12]}};
+ return {kind:'plot',data:{label:points.map(p=>p.label),count:points.map(p=>p.count),group:points.map(p=>p.group)},mapping:{x:'label',y:'count',fill:'group'},layers:[{geom:'bar',stat:'identity',position,color:'#383431',size:.3,tooltips:{lines:['@label','@group','@count']}}],coord:{name:'flip'},scales:[{aesthetic:'fill',limits:keys,values:keys.map(k=>colors[k]||'#b0b6be'),name:''},{aesthetic:'x',breaks:labels,labels:labels.map(l=>{const i=l.lastIndexOf(' · ');if(i>=0){let model=l.slice(0,i).split('/').pop().replace(/-\d{8}$/,'');if(model.length>22)model=model.slice(0,21)+'…';return model.length>18?model.slice(0,17)+'…':model;}return l.length>34?l.slice(0,32)+'…':l;}),name:''},{aesthetic:'y',name:'Count'}],theme:{name:'minimal',text:{family:'Arial',color:'#383431',size:11},plot_background:{fill:'#fffdfa',color:'#fffdfa'},panel_background:{fill:'#fffdfa',color:'#fffdfa'},panel_grid_major:{color:'#e3deda',size:.5,linetype:'solid'},panel_grid_minor:{blank:true},legend_position:'top',legend_direction:'horizontal',plot_margin:[8,16,8,12]}};
 }
 function renderSliceCharts(){
  const bounds=getTimeBounds(),sl=getSlice();
@@ -36,7 +36,7 @@ function renderSliceCharts(){
  const canaries=TELEMETRY.canaries.filter(c=>inTimeRange(c.ran_at,bounds)&&(!sl.harness||c.harness===sl.harness)&&(!sl.model||c.model===sl.model));
  const passed=canaries.filter(c=>c.status==='pass').length;document.getElementById('kpi-canary').textContent=passed+'/'+canaries.length+' ('+(canaries.length?100*passed/canaries.length:0).toFixed(1)+'%)';
  table('canaries-body',canaries.slice(0,50).map(c=>[c.suite_name,c.case_id,c.harness,c.model,c.status,c.checks_passed+'/'+c.checks_total,c.findings_json]));
- // Swarm coordinates stay fixed after Go's deterministic packing; filtering only removes points.
+ // Filtering preserves the generator's deterministic point packing.
  const chart=window.__charts?.find(c=>c.id==='chart-beeswarm');
  if(chart&&document.getElementById(chart.id)){
   const spec=JSON.parse(JSON.stringify(chart.spec)),data=spec.data;

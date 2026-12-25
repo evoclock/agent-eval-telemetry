@@ -52,7 +52,7 @@ func TestSevenRawSpecsAndAim2Theme(t *testing.T) {
 		}
 	}
 	dumbbell := charts[4].Spec
-	if charts[4].ID != "chart-faultline-dumbbell" {
+	if charts[4].ID != "chart-faultline-rates" {
 		t.Fatal("missing dumbbell")
 	}
 	layer := dumbbell["layers"].([]any)[0].(map[string]any)

@@ -15,11 +15,18 @@ type Count struct {
 	Clean      int64 `json:"solved_cleanly"`
 	Skipped    int64 `json:"skipped_context"`
 }
+type Section struct {
+	Title   string     `json:"title"`
+	Headers []string   `json:"headers"`
+	Rows    [][]string `json:"rows"`
+}
+
 type Sample struct {
-	Canary string           `json:"eval_canary"`
-	Source string           `json:"source"`
-	Notes  []string         `json:"notes"`
-	Evals  map[string]Count `json:"evals"`
+	Canary   string           `json:"eval_canary"`
+	Source   string           `json:"source"`
+	Notes    []string         `json:"notes"`
+	Evals    map[string]Count `json:"evals"`
+	Sections []Section        `json:"sections"`
 }
 type Eval struct {
 	ID string

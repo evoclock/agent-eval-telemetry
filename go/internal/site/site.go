@@ -52,6 +52,7 @@ type View struct {
 	Sentinels                                                               []canaries.SentinelResult
 	Evals                                                                   []EvalRow
 	Notes                                                                   []string
+	Sections                                                                []faultline.Section
 }
 type Result struct {
 	Manifest canaries.Manifest
@@ -144,6 +145,7 @@ func Build(ctx context.Context, o Options) (Result, error) {
 	}
 	total := faultline.Total(evals)
 	v := View{Title: "Agent Eval & Telemetry", Age: DataAge(now, m.Newest), BuiltAt: now.Format(time.RFC3339), GitSHA: o.GitSHA, GUID: canaries.GUID, SRI: assets.SRI, Source: sample.Source, Checks: checks, Tables: m.Tables, Sentinels: sentinels, Notes: sample.Notes}
+	v.Sections = sample.Sections
 	v.MermaidSRI = assets.MermaidSRI
 	payload, err := san.JSON(m.Payload)
 	if err != nil {
@@ -199,11 +201,11 @@ func Build(ctx context.Context, o Options) (Result, error) {
 	if err != nil {
 		return result, err
 	}
-	bird, err := assets.FS.ReadFile("hummingbird-sentoku.png")
+	logo, err := assets.FS.ReadFile("flockmate-logo.svg")
 	if err != nil {
 		return result, err
 	}
-	pages := map[string][]byte{"hummingbird-sentoku.png": bird, "lets-plot.min.js": script, "lets-plot.js.LICENSE.txt": license, "mermaid.min.js": mermaid, "mermaid.js.LICENSE.txt": ml, "app.js": []byte(browserFile("slice.js") + "\n" + browserFile("explorer.js"))}
+	pages := map[string][]byte{"flockmate-logo.svg": logo, "lets-plot.min.js": script, "lets-plot.js.LICENSE.txt": license, "mermaid.min.js": mermaid, "mermaid.js.LICENSE.txt": ml, "app.js": []byte(browserFile("slice.js") + "\n" + browserFile("explorer.js"))}
 	for _, name := range []string{"index.html", "faultline.html", "trace.html"} {
 		v.Detail = name == "faultline.html"
 		v.Trace = name == "trace.html"

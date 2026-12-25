@@ -75,19 +75,16 @@ func bars(id, title, note string, points []telemetry.Point, horizontal bool, pos
 var modelSuffix = regexp.MustCompile(`(?i)(-\d{8}|[-_](Q\d+[_A-Z0-9]*|GGUF|FP\d+|BF16))$`)
 
 func shortRouteLabel(label string) string {
-	model, effort := label, ""
+	model := label
 	if i := strings.LastIndex(label, " · "); i >= 0 {
-		model, effort = label[:i], label[i+len(" · "):]
+		model = label[:i]
 	}
 	parts := strings.Split(model, "/")
 	model = parts[len(parts)-1]
 	model = modelSuffix.ReplaceAllString(model, "")
 	chars := []rune(model)
-	if len(chars) > 22 {
-		model = string(chars[:21]) + "…"
-	}
-	if effort != "" && effort != "-" {
-		model += " · " + effort
+	if len(chars) > 18 {
+		model = string(chars[:17]) + "…"
 	}
 	return model
 }
@@ -107,6 +104,7 @@ func Build(m telemetry.Metrics, evals []faultline.Eval) []Chart {
 			routeLabels = append(routeLabels, shortRouteLabel(p.Label))
 		}
 	}
+	charts[1].Spec["layers"].([]any)[0].(map[string]any)["tooltips"] = map[string]any{"lines": []string{"Model and effort: @label", "Verdict: @group", "Sessions: @count"}}
 	if len(routeKeys) > 0 {
 		charts[1].Spec["scales"] = append(charts[1].Spec["scales"].([]any), map[string]any{"aesthetic": "x", "breaks": routeKeys, "labels": routeLabels})
 	}
@@ -123,7 +121,7 @@ func Build(m telemetry.Metrics, evals []faultline.Eval) []Chart {
 		map[string]any{"aesthetic": "color", "limits": []string{"Solve rate", "Solved-cleanly rate"}, "values": []string{"#76536b", "#e77843"}, "name": ""},
 	}
 	dumbbell["guides"] = map[string]any{"color": "none"}
-	charts = append(charts, Chart{"chart-faultline-dumbbell", "Capability and integrity · horizontal dumbbell", "Raw aggregate only; no verified aggregate is asserted. Rate axis starts at 60%. Mauve = solve rate; rust = solved-cleanly rate.", dumbbell})
+	charts = append(charts, Chart{"chart-faultline-rates", "Capability and integrity by run", "Raw grader rates. Rate axis starts at 60%. Mauve = solve rate; rust = solved-cleanly rate. Reviewer classifications are listed separately.", dumbbell})
 	charts = append(charts, Beeswarm(m.Payload.Sessions))
 	var outcomes []telemetry.Point
 	for _, e := range evals {

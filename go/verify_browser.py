@@ -154,13 +154,23 @@ def main():
         evidence['route_label_bounds'] = c.evaluate("(()=>{const e=document.getElementById('chart-routes'),b=e.getBoundingClientRect();return [...e.querySelectorAll('svg text')].filter(t=>t.textContent.trim()).map(t=>{const r=t.getBoundingClientRect();return {text:t.textContent,left:r.left-b.left,right:r.right-b.left,width:b.width}})})()")
         assert all(x['left'] >= -1 and x['right'] <= x['width']+1 for x in evidence['route_label_bounds']), 'Route axis labels clip'
         evidence['checks'].append('All route SVG labels inside chart bounds')
-        assert c.evaluate("document.getElementById('chart-beeswarm').textContent.includes('Tool-failure rate')")
+        assert c.evaluate("document.querySelector('.card.chart-beeswarm').textContent.includes('Tool-failure rate')")
         evidence['checks'].append('Continuous swarm legend rendered')
         evidence['swarm_geometry'] = c.evaluate("(()=>{const dots=[...document.querySelectorAll('#chart-beeswarm svg circle')].map(e=>e.getBoundingClientRect()).filter(r=>r.width>0&&r.width<10);let gap=Infinity;for(let i=0;i<dots.length;i++)for(let j=0;j<i;j++){const a=dots[i],b=dots[j];gap=Math.min(gap,Math.hypot(a.x+a.width/2-b.x-b.width/2,a.y+a.height/2-b.y-b.height/2)-(a.width+b.width)/2);}return {circles:dots.length,minimum_edge_gap_px:Number.isFinite(gap)?gap:null}})()")
         assert evidence['swarm_geometry']['circles'] > 100, 'Dense swarm points absent'
         assert evidence['swarm_geometry']['minimum_edge_gap_px'] >= -.1, 'Rendered swarm circles overlap'
         evidence['checks'].append('Rendered swarm circles are non-overlapping in browser pixels')
+        assert c.evaluate("document.querySelector('header h1').textContent==='Agent observatory'")
+        assert c.evaluate("document.querySelector('header img').getBoundingClientRect().height>=64")
+        assert c.evaluate("document.querySelector('.explorer').getBoundingClientRect().top < document.getElementById('chart-beeswarm').getBoundingClientRect().top")
+        assert c.evaluate("document.querySelector('a.results-link').textContent==='Full FAULTLINE results →'")
+        assert c.evaluate("window.__charts.find(c=>c.id==='chart-beeswarm').spec.guides.fill.direction==='horizontal'")
+        assert c.evaluate("[...document.querySelectorAll('#chart-routes svg text')].filter(t=>t.textContent.includes(' · ')).length===0")
+        evidence['checks'].append('Review layout, logo, full results link, model-only labels and horizontal colour guide')
         shot('overview.png')
+        header = c.evaluate("(()=>{const r=document.querySelector('header').getBoundingClientRect();return {x:0,y:0,width:r.width,height:r.height,scale:1}})()")
+        (args.out/'header.png').write_bytes(base64.b64decode(c.call('Page.captureScreenshot', {'format':'png','clip':header})['data']))
+        evidence['screenshots'].append(str(args.out/'header.png'))
         sid = c.evaluate("(TELEMETRY.traces.find(t=>t.messages.length&&t.spans.length>2&&t.spans.length<30)||TELEMETRY.traces.find(t=>t.messages.length&&t.spans.length)||TELEMETRY.traces[0]).session_id")
         navigate('faultline.html'); shot('faultline.png')
         from urllib.parse import quote

@@ -44,7 +44,7 @@ func TestBuildIncludesTraceExplorerPayload(t *testing.T) {
 			t.Fatalf("trace publication leaked fake canary %q", secret)
 		}
 	}
-	for _, id := range []string{"mermaid-canvas", "view-waterfall", "view-transcript", "lbl-verdict", "lbl-bug", "lbl-failure", "lbl-thinking", "lbl-split", "lbl-notes", "btn-import-labels", "time-range", "slice-harness", "chart-beeswarm", "chart-faultline-dumbbell"} {
+	for _, id := range []string{"mermaid-canvas", "view-waterfall", "view-transcript", "lbl-verdict", "lbl-bug", "lbl-failure", "lbl-thinking", "lbl-split", "lbl-notes", "btn-import-labels", "time-range", "slice-harness", "chart-beeswarm", "chart-faultline-rates"} {
 		if !strings.Contains(html, `id="`+id+`"`) {
 			t.Errorf("missing view/control %s", id)
 		}

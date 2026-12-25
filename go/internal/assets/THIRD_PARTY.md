@@ -34,7 +34,7 @@ sha384-rbtjAdnIQE/aQJGEgXrVUlMibdfTSa4PQju4HDhN3sR2PmaKFzhEafuePsl9H/9I
 
 The MIT license is preserved as `MERMAID-LICENSE` and emitted as `mermaid.js.LICENSE.txt`. The CDN is a source for vendoring only. Generated pages request the local file, never a CDN.
 
-The hummingbird brand image is copied from the existing Python dashboard's `src/agent_eval/assets/hummingbird-sentoku.png`.
+The dashboard emits `flockmate-logo.svg`, copied unchanged from the owner's `flockmate-palette/assets/flockmate-logo-cream.svg`. Its SHA-256 is `ae40c94e66d4c0247047f4a5f00a50ead4f3badaddd17fe7773b38a82e40be94`. The cream stroke is `#f2ede3` on the dark header. The older hummingbird image remains in the source tree but is not emitted or displayed.
 
 ## flockmate palette
 

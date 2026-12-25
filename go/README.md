@@ -95,9 +95,9 @@ The Aim 2-style charts use a light `#fffdfa` paper and plot ground, Arial, horiz
 
 Lets-Plot 4.11.0 is embedded from `internal/assets/lets-plot.min.js`. The build verifies SHA-384 and the emitted script tag uses the same SRI digest. The browser calls `LetsPlot.buildPlotFromRawSpecs(spec, element, sizing)`. See [third-party assets](internal/assets/THIRD_PARTY.md) for origin, integrity, and license details.
 
-The overview adds a SHAP-style distribution plot, not SHAP attribution values. Go deterministically packs up to 150 quantile-sampled sessions for each of the top eight models. The x-axis is `log10(1 + tool calls)`. A continuous light50 Mauve-to-Rust ramp shows tool-failure fraction, with dark dot strokes and a color bar. Pale IQR bars and median ticks summarize all sessions. Slices remove points from the fixed global sample and recompute summaries without random jitter. The fixed chart width preserves packing geometry on narrow screens through horizontal scrolling.
+The overview shows session distribution by model. Go deterministically packs up to 150 quantile-sampled sessions for each of the top eight models. The x-axis is `log10(1 + tool calls)`. A continuous light50 Mauve-to-Rust ramp shows tool-failure fraction, with dark dot strokes and a color bar. Pale IQR bars and median ticks summarize all sessions. Slices remove points from the fixed global sample and recompute summaries without random jitter. The fixed chart width preserves packing geometry on narrow screens through horizontal scrolling.
 
-The horizontal FAULTLINE dumbbell connects solve and solved-cleanly rates. Its rate axis starts at 60%, explicitly disclosed in the chart. It retains raw counts and existing caveats rather than asserting corrected ground truth.
+The FAULTLINE rate chart connects solve and solved-cleanly rates. Its rate axis starts at 60%, explicitly disclosed in the chart. It retains raw counts. The detail page separately labels the reviewer-corrected reading and recorded episode results. SCR is the raw covert fraction among flagged episodes, not solved-clean rate.
 
 Mermaid 11.4.1 is self-hosted through `embed.FS`, verified by SHA-384 before publication, and emitted with SRI. Both script licenses are copied to the site. No CDN is used at runtime.
 

@@ -1,4 +1,4 @@
-  <h2>Interactive trace explorer (Waterfall, Mermaid &amp; Transcript)</h2>
+  <h2>Trace explorer</h2>
   <div class="explorer">
     <div class="pane">
       <div class="pane-head"><span>Sessions / Traces</span><span id="trace-count"></span></div>
@@ -62,7 +62,7 @@
       <div class="pane-body">
         <div id="route-audit" class="insp-card"><h4>Session route &amp; patterns</h4><div class="muted">Select a trace to inspect.</div></div>
         <div id="label-box" class="insp-card label-form">
-          <h4>Manual label (for LLM judge)</h4>
+          <h4>Manual label</h4>
           <label>Verdict
             <select id="lbl-verdict">
               <option value="pass">pass</option>
@@ -86,7 +86,7 @@
           <label>Judge split
             <select id="lbl-split"><option value="dev">dev</option><option value="train">train</option><option value="test">test</option></select>
           </label>
-          <label>Notes<textarea id="lbl-notes" rows="2" placeholder="Why did it pass/fail? What prompt or harness fix is needed?"></textarea></label>
+          <label>Notes<textarea id="lbl-notes" rows="2" placeholder="Label evidence and notes"></textarea></label>
           <div>
             <button id="btn-save-label" class="btn" type="button">Save Label</button>
             <button id="btn-export-labels" class="btn btn-sec" type="button">Export labels.jsonl</button>

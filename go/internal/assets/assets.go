@@ -7,7 +7,7 @@ import (
 	"fmt"
 )
 
-//go:embed lets-plot.min.js LETS-PLOT-LICENSE mermaid.min.js MERMAID-LICENSE hummingbird-sentoku.png
+//go:embed lets-plot.min.js LETS-PLOT-LICENSE mermaid.min.js MERMAID-LICENSE hummingbird-sentoku.png flockmate-logo.svg
 var FS embed.FS
 
 const MermaidSRI = "sha384-rbtjAdnIQE/aQJGEgXrVUlMibdfTSa4PQju4HDhN3sR2PmaKFzhEafuePsl9H/9I"
