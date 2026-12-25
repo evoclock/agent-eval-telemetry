@@ -34,12 +34,13 @@ def test_three_pages_layout_controls_and_redaction(tmp_path):
     assert all(c['Pass'] for c in result['checks'])
     for name in ('index.html','faultline.html','trace.html'):
         text=(Path(o.out_dir)/name).read_text()
-        assert 'flockmate-logo.svg' in text and 'Agent observatory' in text
+        assert 'flockmate-logo.svg' in text and 'Agent Eval &amp; Telemetry' in text
         for forbidden in ('SHAP','dumbbell','dumbell','whole story','A clearer view','Go + Lets-Plot','ghp_'+'A'*40,'/Users/fakeuser','fake.person@example.invalid','idiotic'):
             assert forbidden not in text
         assert SRI in text
         assert len(payload(text)['traces'])==1
     overview=(Path(o.out_dir)/'index.html').read_text()
+    assert '<h2>Agent observatory</h2>' in overview
     assert overview.index('class="explorer"')<overview.index('id="chart-beeswarm"')
     assert 'Full FAULTLINE results →' in overview
     assert '<h2>Per-episode results</h2>' not in overview
