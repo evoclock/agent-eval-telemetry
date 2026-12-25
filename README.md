@@ -2,18 +2,17 @@
 
 Local OpenTelemetry trace store, skill audit, route compliance grader, and canary evaluator for Antigravity (`agy`), Pi (`pi`), and GitHub Copilot CLI.
 
-The telemetry store and CLI use the Python standard library and SQLite. This branch also includes the three-page dashboard prototype described below.
+The telemetry store and CLI use the Python standard library and SQLite. This repository also includes the three-page dashboard described below.
 
 ## Dashboard implementations
 
-Python is the primary implementation for our use. Go is a supported option. Both generate the same three pages described below. The implementations are on separate draft branches, so switch to the matching branch before running its command.
+Python is the primary implementation for our use. Go is a supported option. Both implementations are included in this checkout and generate the same three pages described below.
 
 ### Python
 
-From a Git checkout of `proto/python-parity-bench`, with Python 3.12 or newer:
+From this checkout, with Python 3.12 or newer:
 
 ```sh
-git switch proto/python-parity-bench
 PYTHONPATH=src python3 -m agent_eval.parity_dashboard \
   --db "$HOME/.agent-eval/telemetry.db" --max-traces 60 --out-dir out/python-site
 ```
@@ -22,15 +21,15 @@ The generator uses the Python standard library. See [Python dashboard instructio
 
 ### Go
 
-From a Git checkout of `proto/go-letsplot-dashboard`, with Go 1.27 and a C compiler installed:
+From this checkout, with Go 1.27 and a C compiler installed:
 
 ```sh
-git switch proto/go-letsplot-dashboard
+mkdir -p out
 (cd go && CGO_ENABLED=1 go build -o ../out/agent-eval-site ./cmd/agent-eval-site)
 out/agent-eval-site --db "$HOME/.agent-eval/telemetry.db" --max-traces 60 --out-dir out/go-site
 ```
 
-The pinned SQLite driver requires `CGO_ENABLED=1`. See [Go dashboard instructions](https://github.com/evoclock/agent-eval-telemetry/blob/proto/go-letsplot-dashboard/go/README.md) for inputs and checks. Build the binary outside any timing run.
+The pinned SQLite driver requires `CGO_ENABLED=1`. See [Go dashboard instructions](go/README.md) for inputs and checks. Build the binary outside any timing run.
 
 The legacy Python single-file renderer below is a separate command, not either three-page generator.
 
@@ -78,7 +77,7 @@ Presidio is optional and off by default. When requested but unavailable, it logs
 
 The existing Cloudflare deployment at [agent-eval.flockmate.dev](https://agent-eval.flockmate.dev) requires an allowed email login through Cloudflare Access. A job on the MacBook Pro rebuilds and redeploys the snapshot daily at 06:00 Europe/London. Browser pages do not update until the next published build.
 
-Python is selected for our use, with Go retained as a supported option. Both PRs remain drafts and neither has replaced that deployment. The access policy and daily job remain unchanged. The deployment examples below describe setup, not permission to deploy either draft.
+Python is selected for our use, with Go retained as a supported option. These implementations have not replaced that deployment. The access policy and daily job remain unchanged. The deployment examples below describe setup, not permission to deploy.
 
 ## What it measures
 

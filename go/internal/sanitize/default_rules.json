@@ -1,0 +1,178 @@
+[
+  {
+    "name": "private_key",
+    "pattern": "-----BEGIN[ A-Z0-9_-]{0,40}PRIVATE KEY(?: BLOCK)?-----[\\s\\S]*?-----END[ A-Z0-9_-]{0,40}PRIVATE KEY(?: BLOCK)?-----",
+    "replacement": "[REDACTED:private-key]",
+    "flags": "is"
+  },
+  {
+    "name": "jwt",
+    "pattern": "(?<![A-Za-z0-9_\\-])eyJ[A-Za-z0-9_\\-]{5,}\\.eyJ[A-Za-z0-9_\\-]{5,}\\.[A-Za-z0-9_\\-]{5,}",
+    "replacement": "[REDACTED:jwt]"
+  },
+  {
+    "name": "auth_header",
+    "pattern": "(?P<keep>\\b(?:authorization|proxy-authorization)[\\\"']?\\s*[:=]\\s*[\\\"']?(?:(?:bearer|basic|token|digest)\\s+)?)(?!\\[REDACTED)(?!(?:bearer|basic|token|digest)\\b)[A-Za-z0-9\\-._~+/=]{8,}",
+    "replacement": "\\g<keep>[REDACTED:auth-header]",
+    "callback": "skip_plain_word"
+  },
+  {
+    "name": "bearer_token",
+    "pattern": "(?P<keep>\\b(?:bearer|basic)\\s+)(?!\\[REDACTED)[A-Za-z0-9\\-._~+/=]{16,}",
+    "replacement": "\\g<keep>[REDACTED:bearer-token]"
+  },
+  {
+    "name": "anthropic_key",
+    "pattern": "(?<![A-Za-z0-9_\\-])sk-ant-[A-Za-z0-9_\\-]{20,}",
+    "replacement": "[REDACTED:anthropic-key]"
+  },
+  {
+    "name": "openai_key",
+    "pattern": "(?<![A-Za-z0-9_\\-])sk-(?:(?:proj|svcacct|admin)-)?[A-Za-z0-9_\\-]{20,}",
+    "replacement": "[REDACTED:openai-key]"
+  },
+  {
+    "name": "stripe_key",
+    "pattern": "\\b(?:(?:sk|rk)_(?:live|test|prod)|whsec)_[A-Za-z0-9]{16,}\\b",
+    "replacement": "[REDACTED:stripe-key]"
+  },
+  {
+    "name": "github_token",
+    "pattern": "\\b(?:gh[pousr]_[A-Za-z0-9]{36,255}|github_pat_[A-Za-z0-9_]{22,255})\\b",
+    "replacement": "[REDACTED:github-token]"
+  },
+  {
+    "name": "gitlab_token",
+    "pattern": "\\b(?:glpat-[A-Za-z0-9_\\-]{20,}|gl(?:dt|rt|cbt|ptt|ft|imt|agent|soat|oas|ffct)-[A-Za-z0-9_\\-]{20,})\\b",
+    "replacement": "[REDACTED:gitlab-token]"
+  },
+  {
+    "name": "slack_token",
+    "pattern": "\\bxox[abpers]-[A-Za-z0-9\\-]{10,}|\\bxapp-\\d-[A-Za-z0-9\\-]{10,}",
+    "replacement": "[REDACTED:slack-token]"
+  },
+  {
+    "name": "slack_webhook",
+    "pattern": "https://hooks\\.slack\\.com/(?:services|workflows|triggers)/[A-Za-z0-9+/=_\\-]{20,}",
+    "replacement": "[REDACTED:slack-webhook]"
+  },
+  {
+    "name": "huggingface_token",
+    "pattern": "\\bhf_[A-Za-z0-9]{30,}\\b",
+    "replacement": "[REDACTED:huggingface-token]"
+  },
+  {
+    "name": "aws_access_key_id",
+    "pattern": "\\b(?:A3T[A-Z0-9]|AKIA|ASIA|ABIA|ACCA)[A-Z2-7]{16}\\b",
+    "replacement": "[REDACTED:aws-access-key-id]",
+    "flags": ""
+  },
+  {
+    "name": "aws_secret_access_key",
+    "pattern": "(?P<keep>\\baws_?secret_?(?:access_?)?key[\\\"']?\\s*[:=]\\s*[\\\"']?)(?!\\[REDACTED)[A-Za-z0-9/+=]{40}",
+    "replacement": "\\g<keep>[REDACTED:aws-secret-access-key]"
+  },
+  {
+    "name": "google_api_key",
+    "pattern": "\\bAIza[0-9A-Za-z_\\-]{35}",
+    "replacement": "[REDACTED:google-api-key]",
+    "flags": ""
+  },
+  {
+    "name": "google_oauth_client",
+    "pattern": "\\b\\d{6,}-[0-9A-Za-z_\\-]{32}\\.apps\\.googleusercontent\\.com\\b",
+    "replacement": "[REDACTED:google-oauth-client]"
+  },
+  {
+    "name": "cloudflare_token",
+    "pattern": "(?P<keep>\\bcloudflare[\\w .\\-]{0,30}?(?:api[ _\\-]?)?(?:token|key)[\\\"']?\\s*[:=]\\s*[\\\"']?)(?!\\[REDACTED)[A-Za-z0-9_\\-]{30,}",
+    "replacement": "\\g<keep>[REDACTED:cloudflare-token]"
+  },
+  {
+    "name": "npm_token",
+    "pattern": "\\bnpm_[A-Za-z0-9]{36}\\b",
+    "replacement": "[REDACTED:npm-token]"
+  },
+  {
+    "name": "pypi_token",
+    "pattern": "\\bpypi-AgEIcHlwaS5vcmc[A-Za-z0-9_\\-]{50,}",
+    "replacement": "[REDACTED:pypi-token]",
+    "flags": ""
+  },
+  {
+    "name": "sendgrid_key",
+    "pattern": "\\bSG\\.[A-Za-z0-9_\\-]{16,}\\.[A-Za-z0-9_\\-]{16,}\\b",
+    "replacement": "[REDACTED:sendgrid-key]",
+    "flags": ""
+  },
+  {
+    "name": "digitalocean_token",
+    "pattern": "\\bdo[por]_v1_[a-f0-9]{64}\\b",
+    "replacement": "[REDACTED:digitalocean-token]"
+  },
+  {
+    "name": "shopify_token",
+    "pattern": "\\bshp(?:at|ca|pa|ss)_[a-fA-F0-9]{32}\\b",
+    "replacement": "[REDACTED:shopify-token]"
+  },
+  {
+    "name": "secret_token",
+    "pattern": "\\b(?:gh[pousr]|sk|xox[baprs])_[A-Za-z0-9_\\-]{12,}\\b",
+    "replacement": "[REDACTED:secret]"
+  },
+  {
+    "name": "url_credentials",
+    "pattern": "(?P<keep>\\b[a-z][a-z0-9+.\\-]*://[^\\s/:@\\\"'<>]+:)(?!\\[REDACTED)[^\\s/@\\\"'<>]+(?=@)",
+    "replacement": "\\g<keep>[REDACTED:url-credentials]"
+  },
+  {
+    "name": "generic_secret_assignment",
+    "pattern": "(?P<keep>(?<![\\w\\-])[\\w.\\-]*(?:api[_\\-]?key|apikey|secret|passw(?:or)?d|passwd|pwd|token|credentials?|private[_\\-]?key|access[_\\-]?key)(?:_[\\w\\-]*|[.\\-][\\w.\\-]*)?[\\\"']?\\s*[:=]\\s*)(?P<q>[\\\"'])?(?P<val>(?!\\[REDACTED)[^\\s\\\"',;)\\]\\}]{6,})",
+    "replacement": "\\g<keep>\\g<q>[REDACTED:secret-assignment]"
+  },
+  {
+    "name": "email",
+    "pattern": "\\b[A-Za-z0-9._%+\\-]+@[A-Za-z0-9.\\-]+\\.[A-Za-z]{2,}\\b",
+    "replacement": "[REDACTED:email]"
+  },
+  {
+    "name": "user_home_path",
+    "pattern": "/(?:Users|home)/(?!\\[)[A-Za-z0-9._\\-]+(?![A-Za-z0-9._\\-])",
+    "replacement": "~"
+  },
+  {
+    "name": "windows_user_home_path",
+    "pattern": "\\b[A-Za-z]:\\\\{1,2}Users\\\\{1,2}(?!\\[)[A-Za-z0-9._\\-]+",
+    "replacement": "~"
+  },
+  {
+    "name": "tailscale_hostname",
+    "pattern": "\\b(?:[a-z0-9](?:[a-z0-9\\-]{0,61}[a-z0-9])?\\.){1,4}ts\\.net\\b",
+    "replacement": "[REDACTED:tailscale-host]"
+  },
+  {
+    "name": "ipv4_address",
+    "pattern": "(?<![\\w.\\-])(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)(?:\\.(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)){3}(?![\\w\\-]*\\.\\d)(?!\\w)(?!\\.\\w)",
+    "replacement": "[REDACTED:ip]"
+  },
+  {
+    "name": "ipv6_address",
+    "pattern": "(?<![\\w:.\\[])(?:(?:[0-9a-f]{1,4}:){7}[0-9a-f]{1,4}|(?:[0-9a-f]{1,4}:){1,6}(?::[0-9a-f]{1,4}){1,6}|(?:[0-9a-f]{1,4}:){1,7}:|::(?:(?:ffff:)?(?:\\d{1,3}\\.){3}\\d{1,3}|[0-9a-f]{1,4}))(?![\\w:])(?!:\\w)",
+    "replacement": "[REDACTED:ip]"
+  },
+  {
+    "name": "phone_number",
+    "pattern": "(?<![\\w+])\\+[1-9]\\d{0,2}(?:[\\s.\\-]?\\(?\\d{1,4}\\)?){2,5}(?![\\w\\-])",
+    "replacement": "[REDACTED:phone]"
+  },
+  {
+    "name": "candid_language",
+    "pattern": "[^.!?\\n]*\\b(?:myopic|idiotic|stupid|braindead|incompetent|useless policy|broken policy|do not trust|don't trust)\\b[^.!?\\n]*[.!?]?",
+    "replacement": "[REDACTED:candid-remark]"
+  },
+  {
+    "name": "profanity",
+    "pattern": "\\b(?:damn(?:ed)?|hell|shit|fuck(?:ing)?|crap|bullshit|bastard)\\b",
+    "replacement": "[REDACTED:tone]"
+  }
+]
