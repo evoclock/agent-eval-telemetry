@@ -10,6 +10,8 @@ import (
 	"regexp"
 	"strings"
 	"unicode"
+
+	fastjson "github.com/goccy/go-json"
 )
 
 //go:embed default_rules.json
@@ -339,7 +341,7 @@ func (s *Sanitizer) Text(text string) string {
 
 // JSON sanitizes string leaves and keys, then uses HTML-safe JSON escaping.
 func (s *Sanitizer) JSON(value any) ([]byte, error) {
-	b, err := json.Marshal(value)
+	b, err := fastjson.Marshal(value)
 	if err != nil {
 		return nil, err
 	}
@@ -367,7 +369,7 @@ func (s *Sanitizer) JSON(value any) ([]byte, error) {
 			return x
 		}
 	}
-	return json.Marshal(walk(v))
+	return fastjson.Marshal(walk(v))
 }
 func (s *Sanitizer) SelfTest() error {
 	for _, p := range []string{"ghp_" + strings.Repeat("A", 40), "sk-" + strings.Repeat("b", 32), "/Users/fakeuser/private-repo", "fake.person@example.invalid", "This is idiotic."} {

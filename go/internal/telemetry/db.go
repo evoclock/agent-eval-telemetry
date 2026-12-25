@@ -11,7 +11,7 @@ import (
 	"time"
 
 	"github.com/evoclock/agent-eval-telemetry/go/internal/canaries"
-	_ "modernc.org/sqlite"
+	_ "github.com/mattn/go-sqlite3"
 )
 
 type Point struct {
@@ -72,7 +72,7 @@ func Read(ctx context.Context, path string, route *Route, options ...ReadOptions
 		return m, err
 	}
 	u := url.URL{Scheme: "file", Path: abs, RawQuery: "mode=ro"}
-	db, err := sql.Open("sqlite", u.String())
+	db, err := sql.Open("sqlite3", u.String())
 	if err != nil {
 		return m, err
 	}

@@ -23,7 +23,7 @@ func fixture(t *testing.T) Options {
 	t.Helper()
 	dir := t.TempDir()
 	dbPath := filepath.Join(dir, "telemetry.db")
-	db, err := sql.Open("sqlite", dbPath)
+	db, err := sql.Open("sqlite3", dbPath)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -200,7 +200,7 @@ func TestSentinelDriftRendersRed(t *testing.T) {
 }
 func TestContaminationRendersRed(t *testing.T) {
 	o := fixture(t)
-	db, err := sql.Open("sqlite", o.DB)
+	db, err := sql.Open("sqlite3", o.DB)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -269,7 +269,7 @@ func TestMissingInputsFailLoudly(t *testing.T) {
 }
 func TestCLIStaleExitAndOverride(t *testing.T) {
 	o := fixture(t)
-	db, err := sql.Open("sqlite", o.DB)
+	db, err := sql.Open("sqlite3", o.DB)
 	if err != nil {
 		t.Fatal(err)
 	}

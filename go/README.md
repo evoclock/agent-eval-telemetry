@@ -4,17 +4,17 @@ Generate an offline, static dashboard from the existing telemetry SQLite schema.
 
 ## Build and run
 
-From `go/`, with Go 1.27 installed:
+From `go/`, with Go 1.27 and a C compiler installed:
 
 ```sh
 /opt/homebrew/bin/go test -race -v ./...
-CGO_ENABLED=0 /opt/homebrew/bin/go build -o ../out/agent-eval-site ./cmd/agent-eval-site
+CGO_ENABLED=1 /opt/homebrew/bin/go build -o ../out/agent-eval-site ./cmd/agent-eval-site
 ../out/agent-eval-site --db "$HOME/.agent-eval/telemetry.db" \
   --route-spec ../fixtures/routes/pstack_route.json \
   --out-dir ../out/go-site
 ```
 
-The database must already exist. The reader opens it with `mode=ro` and `PRAGMA query_only=ON`, then uses one read transaction. It never creates tables or migrates the Python schema. `modernc.org/sqlite` is pinned in `go.mod` and builds without CGO.
+The database must already exist. The reader opens it with `mode=ro` and `PRAGMA query_only=ON`, then uses one read transaction. It never creates tables or migrates the Python schema. `github.com/mattn/go-sqlite3` v1.14.55 is pinned in `go.mod` and requires CGO. The sanitizer uses `github.com/goccy/go-json` v0.12.0 for encoding, retaining HTML-safe escaping and sorted map keys. These are experimental dependency choices, not a claim of faster complete builds.
 
 Output consists of `index.html`, `faultline.html`, `trace.html`, self-hosted Lets-Plot and Mermaid scripts with MIT license sidecars, `app.js`, a brand image, and `build-manifest.json`. Serve the directory with any static HTTP server. No Node, npm, Bun, CDN runtime request, or JavaScript build step is required. The small browser renderer is part of the Go HTML template.
 
