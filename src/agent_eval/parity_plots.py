@@ -93,6 +93,7 @@ def build_charts(snapshot, sample):
         keys=list(dict.fromkeys(r['group'] for r in rows))
         spec['scales'][0].update(limits=keys,breaks=keys,values=[COLORS[k] for k in keys])
         if ident=='chart-routes':
+            spec['data']['full_label']=list(spec['data']['label'])
             labels=list(dict.fromkeys(r['label'] for r in rows))
             if snapshot['points']['routes']:
                 spec['scales'].append(dict(aesthetic='x',breaks=labels,labels=[short_model(l) for l in labels]))

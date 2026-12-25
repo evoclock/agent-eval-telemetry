@@ -148,7 +148,7 @@
           "stat": "identity",
           "tooltips": {
             "lines": [
-              "Model and effort: @label",
+              "Model and effort: @full_label",
               "Verdict: @group",
               "Sessions: @count"
             ]
