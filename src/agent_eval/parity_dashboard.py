@@ -16,7 +16,8 @@ from .parity_analysis import Route
 from .parity_snapshot import GUID, read_snapshot
 from .parity_plots import ASSETS, build_charts
 from .parity_template import compile_template, render
-from .sanitize import load_sanitize_rules, sanitize_text
+from . import sanitize as sanitize_module
+from .sanitize import load_sanitize_rules
 
 SRI = 'sha384-Jo5YmiZ468N0YGCSwNLMqtumo+PgtXiIum6wAThh2XSqbxQPuO4SiGpjVBIWKUWO'
 MERMAID_SRI = 'sha384-rbtjAdnIQE/aQJGEgXrVUlMibdfTSa4PQju4HDhN3sR2PmaKFzhEafuePsl9H/9I'
@@ -32,13 +33,20 @@ class Sanitizer:
     def __init__(self, path, presidio=False):
         if path and not Path(path).is_file(): raise ValueError('sanitiser rule file unavailable')
         self.rules=load_sanitize_rules(path)
+        self.compiled=[]
         for rule in self.rules:
-            flags=0
-            for ch in rule.get('flags','i').lower():
-                flags |= {'i':re.I,'s':re.S,'m':re.M,'x':re.X}.get(ch,0)
-            re.compile(rule['pattern'],flags)
+            replacement=rule['replacement']
+            if rule['name']=='generic_secret_assignment': replacement=sanitize_module._generic_assignment_sub
+            elif rule.get('callback')=='skip_plain_word': replacement=sanitize_module._skip_plain_word_sub
+            elif rule['name']=='ipv6_address': replacement=sanitize_module._ipv6_sub
+            elif rule['name']=='ipv4_address': replacement=sanitize_module._ipv4_sub
+            elif rule['name']=='phone_number': replacement=sanitize_module._phone_sub
+            self.compiled.append((re.compile(rule['pattern'],sanitize_module._rule_flags(rule)),replacement))
         self.presidio=presidio or os.environ.get('AGENT_EVAL_SANITIZE_PRESIDIO','').lower() in ('1','true','yes','on')
-    def text(self,value): return sanitize_text(str(value),self.rules,use_presidio=False)[0]
+    def text(self,value):
+        text=str(value)
+        for pattern,replacement in self.compiled:text=pattern.sub(replacement,text)
+        return text
     def walk(self,value):
         if isinstance(value,str): return self.text(value)
         if isinstance(value,list): return [self.walk(v) for v in value]

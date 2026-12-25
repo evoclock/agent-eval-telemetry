@@ -111,6 +111,15 @@ def test_parity_checker_rejects_a_control_gap(tmp_path):
     assert not checker.compare(original,other)['passed']
 
 
+def test_compiled_sanitiser_matches_reference_rules():
+    from agent_eval.sanitize import sanitize_text
+    san=Sanitizer(ROOT/'fixtures/sanitize_rules.json')
+    probes=['ghp_'+'A'*40,'sk-'+'b'*32,'/Users/fakeuser/private','/home/fakeuser/file','fake.person@example.invalid','This is idiotic.',
+            '192.168.1.1','2001:db8::1','+1 (415) 555-0123','Authorization: Bearer abcdef123456789','password=actual-secret-value','password=required',
+            'Python version 3.12.16','tokenizer=default','HOST=private-host.example.internal','api_key="abc123secretvalue"']
+    for probe in probes:assert san.text(probe)==sanitize_text(probe,san.rules,use_presidio=False)[0]
+
+
 def test_packing_and_short_model_labels():
     xs=[0.]*150;ys=pack_swarm(xs,1.)
     assert ys==pack_swarm(xs,1.)
