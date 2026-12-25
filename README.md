@@ -141,7 +141,7 @@ chmod +x scripts/refresh-dashboard.sh
 (crontab -l 2>/dev/null; echo "*/30 * * * * /path/to/agent-eval-telemetry/scripts/refresh-dashboard.sh") | crontab -
 ```
 
-It ingests any available `agy`, `pi`, and Copilot CLI traces and rebuilds `out/dashboard.html` in place—just reload the tab in your browser.
+It ingests any available `agy`, `pi`, and Copilot CLI traces and rebuilds `out/dashboard.html` in place. Reload the tab in your browser.
 
 ## Deploying to Cloudflare
 

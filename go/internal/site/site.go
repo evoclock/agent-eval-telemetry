@@ -201,7 +201,7 @@ func Build(ctx context.Context, o Options) (Result, error) {
 	if err != nil {
 		return result, err
 	}
-	logo, err := assets.FS.ReadFile("flockmate-logo.svg")
+	logo, err := assets.Logo()
 	if err != nil {
 		return result, err
 	}

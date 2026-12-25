@@ -1,6 +1,7 @@
 package assets
 
 import (
+	"crypto/sha256"
 	"crypto/sha512"
 	"embed"
 	"encoding/base64"
@@ -9,6 +10,19 @@ import (
 
 //go:embed lets-plot.min.js LETS-PLOT-LICENSE mermaid.min.js MERMAID-LICENSE hummingbird-sentoku.png flockmate-logo.svg
 var FS embed.FS
+
+const LogoSHA256 = "ae40c94e66d4c0247047f4a5f00a50ead4f3badaddd17fe7773b38a82e40be94"
+
+func Logo() ([]byte, error) {
+	b, err := FS.ReadFile("flockmate-logo.svg")
+	if err != nil {
+		return nil, err
+	}
+	if fmt.Sprintf("%x", sha256.Sum256(b)) != LogoSHA256 {
+		return nil, fmt.Errorf("vendored Flockmate logo integrity mismatch")
+	}
+	return b, nil
+}
 
 const MermaidSRI = "sha384-rbtjAdnIQE/aQJGEgXrVUlMibdfTSa4PQju4HDhN3sR2PmaKFzhEafuePsl9H/9I"
 
