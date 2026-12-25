@@ -4,16 +4,41 @@ Local OpenTelemetry trace store, skill audit, route compliance grader, and canar
 
 The telemetry store and CLI use the Python standard library and SQLite. This branch also includes the three-page dashboard prototype described below.
 
-## Python dashboard parity prototype
+## Dashboard implementations
 
-This branch contains the Python three-page generator. See [Python dashboard parity](docs/python-parity.md) for its inputs and checks.
+Python is the primary implementation for our use. Go is a supported option. Both generate the same three pages described below. The implementations are on separate draft branches, so switch to the matching branch before running its command.
+
+### Python
+
+From a Git checkout of `proto/python-parity-bench`, with Python 3.12 or newer:
 
 ```sh
+git switch proto/python-parity-bench
 PYTHONPATH=src python3 -m agent_eval.parity_dashboard \
   --db "$HOME/.agent-eval/telemetry.db" --max-traces 60 --out-dir out/python-site
 ```
 
-The legacy single-file renderer below is a separate command, not this prototype.
+The generator uses the Python standard library. See [Python dashboard instructions](docs/python-parity.md) for inputs and checks.
+
+### Go
+
+From a Git checkout of `proto/go-letsplot-dashboard`, with Go 1.27 and a C compiler installed:
+
+```sh
+git switch proto/go-letsplot-dashboard
+(cd go && CGO_ENABLED=1 go build -o ../out/agent-eval-site ./cmd/agent-eval-site)
+out/agent-eval-site --db "$HOME/.agent-eval/telemetry.db" --max-traces 60 --out-dir out/go-site
+```
+
+The pinned SQLite driver requires `CGO_ENABLED=1`. See [Go dashboard instructions](https://github.com/evoclock/agent-eval-telemetry/blob/proto/go-letsplot-dashboard/go/README.md) for inputs and checks. Build the binary outside any timing run.
+
+The legacy Python single-file renderer below is a separate command, not either three-page generator.
+
+### Measured build times
+
+Five alternating Go/Python pairs on the same snapshot of 2,751 sessions and 164,287 tool calls used `--max-traces 60`. Go with cgo SQLite and standard JSON took 8.571 s median (8.370 to 10.331 s). Python took 7.588 s median (7.430 to 7.686 s). All ten builds succeeded and all five output-parity comparisons passed. Compilation, profiling, comparisons, and browser rendering were outside timing.
+
+The ten-core Mac was loaded. Load averages were 9.616, 11.140, 12.067 before and 6.539, 9.862, 11.493 after. The selected Go CPU profile was dominated by SQLite (3.35 of 6.51 sampled CPU seconds). These elapsed build times describe this dataset and machine, not language performance in general or a controlled speedup over historical runs. The trial faster JSON encoder had overlapping timing ranges and was not retained. Go chart bytes matched its baseline. Cross-language numeric formatting differs, such as `100` versus `100.0`, while semantic chart and payload comparisons pass.
 
 ## Dashboard pages
 
@@ -53,7 +78,7 @@ Presidio is optional and off by default. When requested but unavailable, it logs
 
 The existing Cloudflare deployment at [agent-eval.flockmate.dev](https://agent-eval.flockmate.dev) requires an allowed email login through Cloudflare Access. A job on the MacBook Pro rebuilds and redeploys the snapshot daily at 06:00 Europe/London. Browser pages do not update until the next published build.
 
-The Go and Python prototypes are drafts awaiting the owner's implementation choice. They have not replaced that deployment. The access policy and daily job remain unchanged. The deployment examples below describe setup, not permission to deploy either draft.
+Python is selected for our use, with Go retained as a supported option. Both PRs remain drafts and neither has replaced that deployment. The access policy and daily job remain unchanged. The deployment examples below describe setup, not permission to deploy either draft.
 
 ## What it measures
 

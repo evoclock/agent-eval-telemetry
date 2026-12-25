@@ -1,6 +1,8 @@
-# Python dashboard benchmark prototype
+# Python dashboard
 
-This branch starts at `origin/main`. It adds a standard-library Python generator matching the reviewed Go prototype. It does not invoke a Go executable, Node, npm or Bun.
+Python is the primary implementation for our use. This branch adds a standard-library generator matching the supported Go option. See [dashboard implementations](../README.md#dashboard-implementations) for both branch-specific commands and measured build times. The Go option requires Go 1.27, `CGO_ENABLED=1`, and a C compiler. Python does not invoke a Go executable, Node, npm, or Bun.
+
+Run the command from the repository root inside a Git checkout, with Python 3.12 or newer. The generator calls `git rev-parse HEAD` to record the source revision. The telemetry database must already exist.
 
 ```sh
 PYTHONPATH=src python3 -m agent_eval.parity_dashboard \
