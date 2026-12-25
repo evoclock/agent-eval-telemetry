@@ -4,6 +4,10 @@ Local OpenTelemetry trace store, skill audit, route compliance grader, and canar
 
 This tool uses only the Python standard library and SQLite. It needs no Docker containers, no background database, and almost no idle RAM on an 8 GB machine.
 
+## Python dashboard parity prototype
+
+This benchmark branch adds the three-page generator described in [Python dashboard parity](docs/python-parity.md). Run `PYTHONPATH=src python3 -m agent_eval.parity_dashboard --db "$HOME/.agent-eval/telemetry.db" --out-dir out/python-site`. It matches the reviewed Go prototype's pages, charts, trace views, controls, sanitisation and build canaries. The older single-file renderer documented below is not the benchmark implementation.
+
 ## Dashboard preview
 
 ![Agent Eval & Telemetry Dashboard](docs/screenshots/dashboard-full.png)
@@ -141,7 +145,7 @@ chmod +x scripts/refresh-dashboard.sh
 (crontab -l 2>/dev/null; echo "*/30 * * * * /path/to/agent-eval-telemetry/scripts/refresh-dashboard.sh") | crontab -
 ```
 
-It ingests any available `agy`, `pi`, and Copilot CLI traces and rebuilds `out/dashboard.html` in place—just reload the tab in your browser.
+It ingests any available `agy`, `pi`, and Copilot CLI traces and rebuilds `out/dashboard.html` in place. Reload the tab in your browser.
 
 ## Deploying to Cloudflare
 

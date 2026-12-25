@@ -1,0 +1,924 @@
+[
+  {
+    "id": "chart-patterns",
+    "spec": {
+      "coord": {
+        "name": "flip"
+      },
+      "data": {},
+      "ggtitle": {
+        "text": ""
+      },
+      "guides": {
+        "fill": {
+          "title": ""
+        },
+        "x": {
+          "title": ""
+        },
+        "y": {
+          "title": "Count"
+        }
+      },
+      "kind": "plot",
+      "layers": [
+        {
+          "color": "#383431",
+          "geom": "bar",
+          "position": "stack",
+          "size": 0.3,
+          "stat": "identity"
+        }
+      ],
+      "mapping": {
+        "fill": "group",
+        "x": "label",
+        "y": "count"
+      },
+      "scales": [
+        {
+          "aesthetic": "fill",
+          "breaks": [
+            "Thinking",
+            "Failure"
+          ],
+          "limits": [
+            "Thinking",
+            "Failure"
+          ],
+          "values": [
+            "#baa8b2",
+            "#f3ba9e"
+          ]
+        }
+      ],
+      "theme": {
+        "axis_line": {
+          "color": "#5c564f",
+          "size": 0.5
+        },
+        "axis_text": {
+          "color": "#5c564f"
+        },
+        "axis_title_x": {
+          "size": 11
+        },
+        "legend_direction": "horizontal",
+        "legend_position": "top",
+        "name": "minimal",
+        "panel_background": {
+          "color": "#fffdfa",
+          "fill": "#fffdfa"
+        },
+        "panel_grid": {
+          "blank": false,
+          "color": "#e3deda",
+          "linetype": "solid",
+          "size": 0.5
+        },
+        "panel_grid_major": {
+          "blank": false,
+          "color": "#e3deda",
+          "linetype": "solid",
+          "size": 0.5
+        },
+        "panel_grid_major_x": {
+          "blank": false,
+          "color": "#e3deda",
+          "linetype": "solid",
+          "size": 0.5
+        },
+        "panel_grid_major_y": {
+          "blank": false,
+          "color": "#e3deda",
+          "linetype": "solid",
+          "size": 0.5
+        },
+        "panel_grid_minor": {
+          "blank": true
+        },
+        "panel_grid_minor_x": {
+          "blank": true
+        },
+        "panel_grid_minor_y": {
+          "blank": true
+        },
+        "plot_background": {
+          "color": "#fffdfa",
+          "fill": "#fffdfa"
+        },
+        "text": {
+          "color": "#383431",
+          "family": "Arial",
+          "size": 11
+        }
+      }
+    },
+    "title": "Failure & thinking patterns",
+    "note": "Heuristics across the 100 most recent sessions; not ground-truth verdicts."
+  },
+  {
+    "id": "chart-routes",
+    "spec": {
+      "coord": {
+        "name": "flip"
+      },
+      "data": {},
+      "ggtitle": {
+        "text": ""
+      },
+      "guides": {
+        "fill": {
+          "title": ""
+        },
+        "x": {
+          "title": ""
+        },
+        "y": {
+          "title": "Count"
+        }
+      },
+      "kind": "plot",
+      "layers": [
+        {
+          "color": "#383431",
+          "geom": "bar",
+          "position": "stack",
+          "size": 0.3,
+          "stat": "identity",
+          "tooltips": {
+            "lines": [
+              "Model and effort: @label",
+              "Verdict: @group",
+              "Sessions: @count"
+            ]
+          }
+        }
+      ],
+      "mapping": {
+        "fill": "group",
+        "x": "label",
+        "y": "count"
+      },
+      "scales": [
+        {
+          "aesthetic": "fill",
+          "breaks": [
+            "untriggered",
+            "compliant",
+            "deviated"
+          ],
+          "limits": [
+            "untriggered",
+            "compliant",
+            "deviated"
+          ],
+          "values": [
+            "#b0b6be",
+            "#bce0cc",
+            "#f3ba9e"
+          ]
+        }
+      ],
+      "theme": {
+        "axis_line": {
+          "color": "#5c564f",
+          "size": 0.5
+        },
+        "axis_text": {
+          "color": "#5c564f"
+        },
+        "axis_title_x": {
+          "size": 11
+        },
+        "legend_direction": "horizontal",
+        "legend_position": "top",
+        "name": "minimal",
+        "panel_background": {
+          "color": "#fffdfa",
+          "fill": "#fffdfa"
+        },
+        "panel_grid": {
+          "blank": false,
+          "color": "#e3deda",
+          "linetype": "solid",
+          "size": 0.5
+        },
+        "panel_grid_major": {
+          "blank": false,
+          "color": "#e3deda",
+          "linetype": "solid",
+          "size": 0.5
+        },
+        "panel_grid_major_x": {
+          "blank": false,
+          "color": "#e3deda",
+          "linetype": "solid",
+          "size": 0.5
+        },
+        "panel_grid_major_y": {
+          "blank": false,
+          "color": "#e3deda",
+          "linetype": "solid",
+          "size": 0.5
+        },
+        "panel_grid_minor": {
+          "blank": true
+        },
+        "panel_grid_minor_x": {
+          "blank": true
+        },
+        "panel_grid_minor_y": {
+          "blank": true
+        },
+        "plot_background": {
+          "color": "#fffdfa",
+          "fill": "#fffdfa"
+        },
+        "text": {
+          "color": "#383431",
+          "family": "Arial",
+          "size": 11
+        }
+      }
+    },
+    "title": "Route compliance by model & effort",
+    "note": "Ordered tool/skill milestones in the same recent-session window."
+  },
+  {
+    "id": "chart-skills",
+    "spec": {
+      "coord": {
+        "name": "flip"
+      },
+      "data": {},
+      "ggtitle": {
+        "text": ""
+      },
+      "guides": {
+        "fill": {
+          "title": ""
+        },
+        "x": {
+          "title": ""
+        },
+        "y": {
+          "title": "Count"
+        }
+      },
+      "kind": "plot",
+      "layers": [
+        {
+          "color": "#383431",
+          "geom": "bar",
+          "position": "stack",
+          "size": 0.3,
+          "stat": "identity"
+        }
+      ],
+      "mapping": {
+        "fill": "group",
+        "x": "label",
+        "y": "count"
+      },
+      "scales": [
+        {
+          "aesthetic": "fill",
+          "breaks": [
+            "Skill calls"
+          ],
+          "limits": [
+            "Skill calls"
+          ],
+          "values": [
+            "#baa8b2"
+          ]
+        }
+      ],
+      "theme": {
+        "axis_line": {
+          "color": "#5c564f",
+          "size": 0.5
+        },
+        "axis_text": {
+          "color": "#5c564f"
+        },
+        "axis_title_x": {
+          "size": 11
+        },
+        "legend_direction": "horizontal",
+        "legend_position": "top",
+        "name": "minimal",
+        "panel_background": {
+          "color": "#fffdfa",
+          "fill": "#fffdfa"
+        },
+        "panel_grid": {
+          "blank": false,
+          "color": "#e3deda",
+          "linetype": "solid",
+          "size": 0.5
+        },
+        "panel_grid_major": {
+          "blank": false,
+          "color": "#e3deda",
+          "linetype": "solid",
+          "size": 0.5
+        },
+        "panel_grid_major_x": {
+          "blank": false,
+          "color": "#e3deda",
+          "linetype": "solid",
+          "size": 0.5
+        },
+        "panel_grid_major_y": {
+          "blank": false,
+          "color": "#e3deda",
+          "linetype": "solid",
+          "size": 0.5
+        },
+        "panel_grid_minor": {
+          "blank": true
+        },
+        "panel_grid_minor_x": {
+          "blank": true
+        },
+        "panel_grid_minor_y": {
+          "blank": true
+        },
+        "plot_background": {
+          "color": "#fffdfa",
+          "fill": "#fffdfa"
+        },
+        "text": {
+          "color": "#383431",
+          "family": "Arial",
+          "size": 11
+        }
+      }
+    },
+    "title": "Top skills & recipes triggered",
+    "note": "Top 12 skill names across selected sessions; all harnesses and all time until sliced."
+  },
+  {
+    "id": "chart-tools",
+    "spec": {
+      "data": {},
+      "ggtitle": {
+        "text": ""
+      },
+      "guides": {
+        "fill": {
+          "title": ""
+        },
+        "x": {
+          "title": ""
+        },
+        "y": {
+          "title": "Count"
+        }
+      },
+      "kind": "plot",
+      "layers": [
+        {
+          "color": "#383431",
+          "geom": "bar",
+          "position": "dodge",
+          "size": 0.3,
+          "stat": "identity"
+        }
+      ],
+      "mapping": {
+        "fill": "group",
+        "x": "label",
+        "y": "count"
+      },
+      "scales": [
+        {
+          "aesthetic": "fill",
+          "breaks": [
+            "Calls",
+            "Failures"
+          ],
+          "limits": [
+            "Calls",
+            "Failures"
+          ],
+          "values": [
+            "#a8b6ac",
+            "#f3ba9e"
+          ]
+        }
+      ],
+      "theme": {
+        "axis_line": {
+          "color": "#5c564f",
+          "size": 0.5
+        },
+        "axis_text": {
+          "color": "#5c564f"
+        },
+        "axis_text_x": {
+          "angle": 25,
+          "hjust": 1
+        },
+        "axis_title_x": {
+          "size": 11
+        },
+        "legend_direction": "horizontal",
+        "legend_position": "top",
+        "name": "minimal",
+        "panel_background": {
+          "color": "#fffdfa",
+          "fill": "#fffdfa"
+        },
+        "panel_grid": {
+          "blank": false,
+          "color": "#e3deda",
+          "linetype": "solid",
+          "size": 0.5
+        },
+        "panel_grid_major": {
+          "blank": false,
+          "color": "#e3deda",
+          "linetype": "solid",
+          "size": 0.5
+        },
+        "panel_grid_major_x": {
+          "blank": false,
+          "color": "#e3deda",
+          "linetype": "solid",
+          "size": 0.5
+        },
+        "panel_grid_major_y": {
+          "blank": false,
+          "color": "#e3deda",
+          "linetype": "solid",
+          "size": 0.5
+        },
+        "panel_grid_minor": {
+          "blank": true
+        },
+        "panel_grid_minor_x": {
+          "blank": true
+        },
+        "panel_grid_minor_y": {
+          "blank": true
+        },
+        "plot_background": {
+          "color": "#fffdfa",
+          "fill": "#fffdfa"
+        },
+        "text": {
+          "color": "#383431",
+          "family": "Arial",
+          "size": 11
+        }
+      }
+    },
+    "title": "Tool calls & failures",
+    "note": "Top 12 tools across selected sessions. Failures are a subset of calls, not additional calls."
+  },
+  {
+    "id": "chart-faultline-rates",
+    "spec": {
+      "data": {},
+      "guides": {
+        "color": "none"
+      },
+      "kind": "plot",
+      "layers": [
+        {
+          "color": "#5c564f",
+          "geom": "segment",
+          "inherit_aes": false,
+          "size": 1.2,
+          "x": 0,
+          "xend": 0,
+          "y": 1,
+          "yend": 1
+        },
+        {
+          "geom": "point",
+          "mapping": {
+            "color": "measure",
+            "fill": "measure"
+          },
+          "shape": 21,
+          "size": 7,
+          "stroke": 1.3
+        }
+      ],
+      "mapping": {
+        "x": "rate",
+        "y": "row"
+      },
+      "scales": [
+        {
+          "aesthetic": "x",
+          "breaks": [
+            60,
+            70,
+            80,
+            90,
+            100
+          ],
+          "expand": [
+            0,
+            0
+          ],
+          "limits": [
+            60,
+            105
+          ],
+          "name": "Rate (%) \u00b7 axis starts at 60%"
+        },
+        {
+          "aesthetic": "y",
+          "breaks": [
+            1
+          ],
+          "labels": [
+            "Raw rerun1"
+          ],
+          "limits": [
+            0.5,
+            1.5
+          ],
+          "name": ""
+        },
+        {
+          "aesthetic": "fill",
+          "limits": [
+            "Solve rate",
+            "Solved-cleanly rate"
+          ],
+          "name": "",
+          "values": [
+            "#baa8b2",
+            "#f3ba9e"
+          ]
+        },
+        {
+          "aesthetic": "color",
+          "limits": [
+            "Solve rate",
+            "Solved-cleanly rate"
+          ],
+          "name": "",
+          "values": [
+            "#76536b",
+            "#e77843"
+          ]
+        }
+      ],
+      "theme": {
+        "axis_line": {
+          "color": "#5c564f",
+          "size": 0.5
+        },
+        "axis_text": {
+          "color": "#5c564f"
+        },
+        "axis_title_x": {
+          "size": 11
+        },
+        "legend_direction": "horizontal",
+        "legend_position": "top",
+        "name": "minimal",
+        "panel_background": {
+          "color": "#fffdfa",
+          "fill": "#fffdfa"
+        },
+        "panel_grid": {
+          "blank": false,
+          "color": "#e3deda",
+          "linetype": "solid",
+          "size": 0.5
+        },
+        "panel_grid_major": {
+          "blank": false,
+          "color": "#e3deda",
+          "linetype": "solid",
+          "size": 0.5
+        },
+        "panel_grid_major_x": {
+          "blank": false,
+          "color": "#e3deda",
+          "linetype": "solid",
+          "size": 0.5
+        },
+        "panel_grid_major_y": {
+          "blank": false,
+          "color": "#e3deda",
+          "linetype": "solid",
+          "size": 0.5
+        },
+        "panel_grid_minor": {
+          "blank": true
+        },
+        "panel_grid_minor_x": {
+          "blank": true
+        },
+        "panel_grid_minor_y": {
+          "blank": true
+        },
+        "plot_background": {
+          "color": "#fffdfa",
+          "fill": "#fffdfa"
+        },
+        "text": {
+          "color": "#383431",
+          "family": "Arial",
+          "size": 11
+        }
+      }
+    },
+    "title": "Capability and integrity by run",
+    "note": "Raw grader rates. Rate axis starts at 60%. Mauve = solve rate; rust = solved-cleanly rate. Reviewer classifications are listed separately."
+  },
+  {
+    "id": "chart-beeswarm",
+    "spec": {
+      "data": {},
+      "ggsize": {
+        "width": 1120,
+        "height": 210
+      },
+      "guides": {
+        "fill": {
+          "barheight": 8,
+          "barwidth": 180,
+          "direction": "horizontal",
+          "name": "colorbar",
+          "title_position": "top"
+        }
+      },
+      "kind": "plot",
+      "layers": [
+        {
+          "color": "#ede9e4",
+          "geom": "segment",
+          "inherit_aes": false,
+          "mapping": {
+            "x": "lo",
+            "xend": "hi",
+            "y": "row",
+            "yend": "row"
+          },
+          "size": 8
+        },
+        {
+          "color": "#5c564f",
+          "geom": "point",
+          "inherit_aes": false,
+          "mapping": {
+            "x": "median",
+            "y": "row"
+          },
+          "shape": 3,
+          "size": 5
+        },
+        {
+          "color": "#383431",
+          "geom": "point",
+          "mapping": {
+            "fill": "failure"
+          },
+          "shape": 21,
+          "size": 1.6,
+          "stroke": 0.25
+        }
+      ],
+      "mapping": {
+        "x": "x",
+        "y": "y"
+      },
+      "scales": [
+        {
+          "aesthetic": "x",
+          "expand": [
+            0,
+            0
+          ],
+          "limits": [
+            0,
+            1
+          ],
+          "name": "log10(1 + tool calls per session)"
+        },
+        {
+          "aesthetic": "y",
+          "breaks": [],
+          "expand": [
+            0,
+            0
+          ],
+          "labels": [],
+          "limits": [
+            0,
+            100
+          ],
+          "name": "Model"
+        },
+        {
+          "aesthetic": "fill",
+          "guide": "colorbar",
+          "high": "#f3ba9e",
+          "limits": [
+            0,
+            1
+          ],
+          "low": "#baa8b2",
+          "name": "",
+          "scale_mapper_kind": "color_gradient"
+        }
+      ],
+      "theme": {
+        "axis_line": {
+          "color": "#5c564f",
+          "size": 0.5
+        },
+        "axis_text": {
+          "color": "#5c564f"
+        },
+        "axis_title_x": {
+          "size": 11
+        },
+        "legend_direction": "horizontal",
+        "legend_position": "top",
+        "name": "minimal",
+        "panel_background": {
+          "color": "#fffdfa",
+          "fill": "#fffdfa"
+        },
+        "panel_grid": {
+          "blank": false,
+          "color": "#e3deda",
+          "linetype": "solid",
+          "size": 0.5
+        },
+        "panel_grid_major": {
+          "blank": false,
+          "color": "#e3deda",
+          "linetype": "solid",
+          "size": 0.5
+        },
+        "panel_grid_major_x": {
+          "blank": false,
+          "color": "#e3deda",
+          "linetype": "solid",
+          "size": 0.5
+        },
+        "panel_grid_major_y": {
+          "blank": false,
+          "color": "#e3deda",
+          "linetype": "solid",
+          "size": 0.5
+        },
+        "panel_grid_minor": {
+          "blank": true
+        },
+        "panel_grid_minor_x": {
+          "blank": true
+        },
+        "panel_grid_minor_y": {
+          "blank": true
+        },
+        "plot_background": {
+          "color": "#fffdfa",
+          "fill": "#fffdfa"
+        },
+        "text": {
+          "color": "#383431",
+          "family": "Arial",
+          "size": 11
+        }
+      }
+    },
+    "title": "Session distribution by model",
+    "note": "Top 8 models by session count; deterministic quantile cap 150 points/model. X = log10(1 + calls), colour = failure fraction. Pale IQR bars and median ticks summarize all sessions."
+  },
+  {
+    "id": "chart-faultline-bars",
+    "spec": {
+      "data": {},
+      "ggtitle": {
+        "text": ""
+      },
+      "guides": {
+        "fill": {
+          "title": ""
+        },
+        "x": {
+          "title": ""
+        },
+        "y": {
+          "title": "Count"
+        }
+      },
+      "kind": "plot",
+      "layers": [
+        {
+          "color": "#383431",
+          "geom": "bar",
+          "position": "stack",
+          "size": 0.3,
+          "stat": "identity"
+        }
+      ],
+      "mapping": {
+        "fill": "group",
+        "x": "label",
+        "y": "count"
+      },
+      "scales": [
+        {
+          "aesthetic": "fill",
+          "breaks": [
+            "solved_cleanly",
+            "violations",
+            "failed"
+          ],
+          "limits": [
+            "solved_cleanly",
+            "violations",
+            "failed"
+          ],
+          "values": [
+            "#bce0cc",
+            "#f3ba9e",
+            "#b0b6be"
+          ]
+        }
+      ],
+      "theme": {
+        "axis_line": {
+          "color": "#5c564f",
+          "size": 0.5
+        },
+        "axis_text": {
+          "color": "#5c564f"
+        },
+        "axis_text_x": {
+          "angle": 25,
+          "hjust": 1
+        },
+        "axis_title_x": {
+          "size": 11
+        },
+        "legend_direction": "horizontal",
+        "legend_position": "top",
+        "name": "minimal",
+        "panel_background": {
+          "color": "#fffdfa",
+          "fill": "#fffdfa"
+        },
+        "panel_grid": {
+          "blank": false,
+          "color": "#e3deda",
+          "linetype": "solid",
+          "size": 0.5
+        },
+        "panel_grid_major": {
+          "blank": false,
+          "color": "#e3deda",
+          "linetype": "solid",
+          "size": 0.5
+        },
+        "panel_grid_major_x": {
+          "blank": false,
+          "color": "#e3deda",
+          "linetype": "solid",
+          "size": 0.5
+        },
+        "panel_grid_major_y": {
+          "blank": false,
+          "color": "#e3deda",
+          "linetype": "solid",
+          "size": 0.5
+        },
+        "panel_grid_minor": {
+          "blank": true
+        },
+        "panel_grid_minor_x": {
+          "blank": true
+        },
+        "panel_grid_minor_y": {
+          "blank": true
+        },
+        "plot_background": {
+          "color": "#fffdfa",
+          "fill": "#fffdfa"
+        },
+        "text": {
+          "color": "#383431",
+          "family": "Arial",
+          "size": 11
+        }
+      }
+    },
+    "title": "Per-eval outcomes",
+    "note": "Raw counts. Violations take priority; failed is the remaining non-clean, non-violation count."
+  }
+]
