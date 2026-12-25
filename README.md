@@ -2,11 +2,58 @@
 
 Local OpenTelemetry trace store, skill audit, route compliance grader, and canary evaluator for Antigravity (`agy`), Pi (`pi`), and GitHub Copilot CLI.
 
-This tool uses only the Python standard library and SQLite. It needs no Docker containers, no background database, and almost no idle RAM on an 8 GB machine.
+The telemetry store and CLI use the Python standard library and SQLite. This branch also includes the three-page dashboard prototype described below.
+
+## Go dashboard prototype
+
+This branch contains the Go three-page generator. See [Go dashboard](go/README.md) for its inputs and checks. Build the binary outside any timing run.
+
+```sh
+(cd go && CGO_ENABLED=1 go build -o ../out/agent-eval-site ./cmd/agent-eval-site)
+out/agent-eval-site --db "$HOME/.agent-eval/telemetry.db" --max-traces 60 --out-dir out/go-site
+```
+
+The legacy Python single-file renderer below is a separate command, not this prototype.
+
+## Dashboard pages
+
+The three-page dashboard reads a SQLite snapshot without changing the database. It uses self-hosted Lets-Plot 4.11.0 charts and Mermaid 11.4.1 graphs.
+
+- **Overview** (`index.html`) has time, harness, model, and reasoning-effort filters. Session metrics show session, span, and tool-call counts, skill trigger rate, route compliance, recorded canary pass rate, labels, and FAULTLINE clean solves. The trace explorer sits above charts for failure and thinking patterns, route compliance, skills, tool failures, and session distribution by model. Tables show per-session routes, harness and model comparisons, canary checks, and tool usage.
+- **Integrity evaluation** (`faultline.html`) shows the FAULTLINE rerun1 sample results. It keeps raw grader scores separate from reviewer-corrected results. It includes per-eval outcomes, episode results, findings, summary-fidelity notes, framing comparisons, durations, request budgets, and recorded self-tests. The scope notes identify unavailable measurements and the earlier incomplete attempt. These are sample results, not a new whole-suite evaluation.
+- **Trace explorer** (`trace.html`) has a duration waterfall with span details, compact and full Mermaid graphs with zoom controls, and transcript search with a thinking-text control. Route checks and failure-pattern tags accompany each trace. Labels stay in browser local storage until you export, copy, or import them.
+
+Both the overview and trace page include a trace explorer. The default build embeds at most 60 recent traces, with up to 250 spans and 40 messages per trace. Route and pattern analysis uses the latest 100 sessions. `--no-transcripts` omits message content but keeps the contamination scan.
 
 ## Dashboard preview
 
-![Agent Eval & Telemetry Dashboard](docs/screenshots/dashboard-full.png)
+These screenshots come from this branch's own build using synthetic sessions, tools, spans, and messages. The Integrity evaluation page uses the bundled FAULTLINE rerun1 sample. No real telemetry transcripts appear in the images.
+
+| Overview | Integrity evaluation |
+| --- | --- |
+| [![Overview](docs/screenshots/dashboard-overview.png)](docs/screenshots/dashboard-overview.png) | [![Integrity evaluation](docs/screenshots/dashboard-integrity.png)](docs/screenshots/dashboard-integrity.png) |
+
+| Trace explorer, Mermaid | Trace explorer, waterfall |
+| --- | --- |
+| [![Trace explorer Mermaid graph](docs/screenshots/dashboard-trace-mermaid.png)](docs/screenshots/dashboard-trace-mermaid.png) | [![Trace explorer waterfall](docs/screenshots/dashboard-trace-waterfall.png)](docs/screenshots/dashboard-trace-waterfall.png) |
+
+## FAULTLINE attribution
+
+[FAULTLINE](https://faultline-bench.pplx.app) is an MIT-licensed agent integrity evaluation suite by [JJ (@JosephJacks_)](https://x.com/JosephJacks_). See the [announcement](https://x.com/JosephJacks_/status/2136011316955697529). It is distributed as a zip from its site and has no code repository.
+
+The Integrity evaluation page uses the bundled rerun1 sample results and reviewer notes. Raw counts remain unchanged. Reviewer classifications are shown separately and do not replace the raw grader scores. The known-answer sentinel replay uses synthetic evidence, not the original episode transcripts.
+
+## Dashboard sanitisation
+
+The dashboard applies 34 default regex rules to string values, keys, chart data, and dynamic display text. Project rules and owner-local overrides can extend or replace those rules. A sanitiser self-test runs before publication. HTML escaping and HTML-safe embedded JSON are separate from redaction.
+
+Presidio is optional and off by default. When requested but unavailable, it logs a warning and keeps the regex fallback. Regex redaction is best effort, not a privacy guarantee. Review output before sharing it. `--no-transcripts` omits transcript messages, but other metadata can still identify a session.
+
+## Hosted dashboard
+
+The existing Cloudflare deployment at [agent-eval.flockmate.dev](https://agent-eval.flockmate.dev) requires an allowed email login through Cloudflare Access. A job on the MacBook Pro rebuilds and redeploys the snapshot daily at 06:00 Europe/London. Browser pages do not update until the next published build.
+
+The Go and Python prototypes are drafts awaiting the owner's implementation choice. They have not replaced that deployment. The access policy and daily job remain unchanged. The deployment examples below describe setup, not permission to deploy either draft.
 
 ## What it measures
 
@@ -91,7 +138,7 @@ python3 -m agent_eval.cli import-labels --file labels.jsonl
 python3 -m agent_eval.cli export-judge-dataset --out out/judge_dataset.jsonl
 ```
 
-### 6. Build the interactive HTML dashboard
+### 6. Build the legacy single-file dashboard
 
 Generate a static report with zoomable interactive charts, Langfuse-style execution waterfalls, zoomable Mermaid route graphs, readable transcripts, and per-session route audits:
 
