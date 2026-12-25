@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "order": [
+    "Mauve",
+    "Rust",
+    "Sage",
+    "Slate",
+    "Mustard",
+    "Clay",
+    "Forest",
+    "Teal",
+    "Peach",
+    "Ochre",
+    "Olive"
+  ],
+  "full": {
+    "Mauve": "#76536b",
+    "Rust": "#e77843",
+    "Sage": "#79c39e",
+    "Slate": "#617082",
+    "Mustard": "#ceb05e",
+    "Clay": "#9c5f45",
+    "Forest": "#52705f",
+    "Teal": "#3f6f70",
+    "Peach": "#ee9b69",
+    "Ochre": "#a77c2e",
+    "Olive": "#6e7354"
+  },
+  "mix": {
+    "rule": "a + (b - a) * t",
+    "rounding": "half-even",
+    "t": 0.5,
+    "dark_base": "#383431",
+    "light_base": "#fffdfa"
+  },
+  "sets": {
+    "full": {
+      "Mauve": "#76536b",
+      "Rust": "#e77843",
+      "Sage": "#79c39e",
+      "Slate": "#617082",
+      "Mustard": "#ceb05e",
+      "Clay": "#9c5f45",
+      "Forest": "#52705f",
+      "Teal": "#3f6f70",
+      "Peach": "#ee9b69",
+      "Ochre": "#a77c2e",
+      "Olive": "#6e7354"
+    },
+    "dark50": {
+      "Mauve": "#57444e",
+      "Rust": "#90563a",
+      "Sage": "#587c68",
+      "Slate": "#4c525a",
+      "Mustard": "#837248",
+      "Clay": "#6a4a3b",
+      "Forest": "#455248",
+      "Teal": "#3c5250",
+      "Peach": "#93684d",
+      "Ochre": "#705830",
+      "Olive": "#535442"
+    },
+    "light50": {
+      "Mauve": "#baa8b2",
+      "Rust": "#f3ba9e",
+      "Sage": "#bce0cc",
+      "Slate": "#b0b6be",
+      "Mustard": "#e6d6ac",
+      "Clay": "#ceaea0",
+      "Forest": "#a8b6ac",
+      "Teal": "#9fb6b5",
+      "Peach": "#f6ccb2",
+      "Ochre": "#d3bc94",
+      "Olive": "#b6b8a7"
+    },
+    "categorical22": [
+      "#76536b",
+      "#e77843",
+      "#79c39e",
+      "#617082",
+      "#ceb05e",
+      "#9c5f45",
+      "#52705f",
+      "#3f6f70",
+      "#ee9b69",
+      "#a77c2e",
+      "#6e7354",
+      "#57444e",
+      "#90563a",
+      "#587c68",
+      "#4c525a",
+      "#837248",
+      "#6a4a3b",
+      "#455248",
+      "#3c5250",
+      "#93684d",
+      "#705830",
+      "#535442"
+    ]
+  },
+  "chrome": {
+    "dark": {
+      "canvas": "#1a1816",
+      "panel": "#383431",
+      "raised": "#4a4540",
+      "border": "#5c564f",
+      "text": "#ead1b5",
+      "muted": "#b09080"
+    },
+    "light": {
+      "canvas": "#fbf9f6",
+      "panel": "#fffdfa",
+      "raised": "#fffdfa",
+      "border": "#b09080",
+      "text": "#383431",
+      "muted": "#5c564f"
+    }
+  },
+  "source": {
+    "swatch": "source/index.html",
+    "sha256": "afff89c158669d43d4315c2201d2a4318a4e2dd7b3fc002bd134eacb2996fdc1"
+  }
+}
