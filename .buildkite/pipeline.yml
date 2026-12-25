@@ -1,0 +1,21 @@
+steps:
+  - label: "Python dashboard tests"
+    key: "python-tests"
+    agents:
+      queue: "mac-mbp"
+    commands:
+      - 'mkdir -p .local/ci/tmp'
+      - 'export TMPDIR="$PWD/.local/ci/tmp"'
+      - 'PYTHONPATH=src uv run --no-project --with pytest==9.0.2 python -m pytest -q --basetemp .local/ci/pytest'
+  - label: "Go dashboard tests and build"
+    key: "go-tests"
+    agents:
+      queue: "mac-mbp"
+    commands:
+      - 'mkdir -p .local/ci/tmp'
+      - 'export TMPDIR="$PWD/.local/ci/tmp"'
+      - 'cd go'
+      - 'CGO_ENABLED=1 go test -race -count=1 ./...'
+      - 'CGO_ENABLED=1 go vet ./...'
+      - 'go mod verify'
+      - 'CGO_ENABLED=1 go build -o ../.local/ci/agent-eval-site ./cmd/agent-eval-site'
