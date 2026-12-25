@@ -1,14 +1,14 @@
-# Go + Lets-Plot dashboard prototype
+# Go + Lets-Plot dashboard
 
-Generate an offline, static dashboard from the existing telemetry SQLite schema. This branch does not replace the Python dashboard or deploy a service.
+Generate an offline, static dashboard from the existing telemetry SQLite schema. Python is the primary implementation for our use. Go is a supported option with the same three pages. See [dashboard implementations](../README.md#dashboard-implementations) for both branch-specific commands and measured build times. This command does not deploy a service.
 
 ## Build and run
 
 From `go/`, with Go 1.27 and a C compiler installed:
 
 ```sh
-/opt/homebrew/bin/go test -race -v ./...
-CGO_ENABLED=1 /opt/homebrew/bin/go build -o ../out/agent-eval-site ./cmd/agent-eval-site
+CGO_ENABLED=1 go test -race -v ./...
+CGO_ENABLED=1 go build -o ../out/agent-eval-site ./cmd/agent-eval-site
 ../out/agent-eval-site --db "$HOME/.agent-eval/telemetry.db" \
   --route-spec ../fixtures/routes/pstack_route.json \
   --out-dir ../out/go-site
@@ -73,7 +73,7 @@ previous manifest ─ freshness/count gate ────────────�
                           overview, eval detail, JS, next manifest
 ```
 
-The four telemetry charts preserve the Python pattern heuristics and route verdict rules. Patterns and routes cover the newest 100 sessions by default. The full session index drives live time, harness, model, and effort slices. Skills, tools, KPI cards, and tables recompute in the browser. Tool failures remain a subset of total calls. Route labels are horizontal and retain the effort suffix.
+The four telemetry charts preserve the Python pattern heuristics and route verdict rules. Patterns and routes cover the newest 100 sessions by default. The full session index drives live time, harness, model, and effort slices. Skills, tools, KPI cards, and tables recompute in the browser. Tool failures remain a subset of total calls. Route-axis labels show model-only strings capped at 18 characters. Hover text retains the full model and effort.
 
 The explorer reuses the Python browser structure. It includes session search and mode/pattern filters, compact/full Mermaid graphs, zoom and drag-to-pan, a hierarchical waterfall, span attributes, transcript search and thinking toggle, route audits, and the complete manual labeling form. Labels persist in localStorage and export/import as JSONL. The browser cannot write the source database. `trace.html?tab=mermaid&session=ID` selects an inspectable view. Other tabs are `waterfall`, `transcript`, and `labelling`.
 
