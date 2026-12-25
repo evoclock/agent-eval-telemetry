@@ -160,7 +160,7 @@ def main():
         assert evidence['swarm_geometry']['circles'] > 100, 'Dense swarm points absent'
         assert evidence['swarm_geometry']['minimum_edge_gap_px'] >= -.1, 'Rendered swarm circles overlap'
         evidence['checks'].append('Rendered swarm circles are non-overlapping in browser pixels')
-        assert c.evaluate("document.querySelector('header h1').textContent==='Agent observatory'")
+        assert c.evaluate("document.querySelector('header h1').textContent==='Agent Eval & Telemetry' && document.querySelector('.intro h2').textContent==='Agent observatory'")
         assert c.evaluate("document.querySelector('header img').getBoundingClientRect().height>=64")
         assert c.evaluate("document.querySelector('.explorer').getBoundingClientRect().top < document.getElementById('chart-beeswarm').getBoundingClientRect().top")
         assert c.evaluate("document.querySelector('a.results-link').textContent==='Full FAULTLINE results →'")
