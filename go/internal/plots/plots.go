@@ -104,7 +104,8 @@ func Build(m telemetry.Metrics, evals []faultline.Eval) []Chart {
 			routeLabels = append(routeLabels, shortRouteLabel(p.Label))
 		}
 	}
-	charts[1].Spec["layers"].([]any)[0].(map[string]any)["tooltips"] = map[string]any{"lines": []string{"Model and effort: @label", "Verdict: @group", "Sessions: @count"}}
+	charts[1].Spec["data"].(map[string]any)["full_label"] = charts[1].Spec["data"].(map[string]any)["label"]
+	charts[1].Spec["layers"].([]any)[0].(map[string]any)["tooltips"] = map[string]any{"lines": []string{"Model and effort: @full_label", "Verdict: @group", "Sessions: @count"}}
 	if len(routeKeys) > 0 {
 		charts[1].Spec["scales"] = append(charts[1].Spec["scales"].([]any), map[string]any{"aesthetic": "x", "breaks": routeKeys, "labels": routeLabels})
 	}

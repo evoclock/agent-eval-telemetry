@@ -167,6 +167,23 @@ def main():
         assert c.evaluate("window.__charts.find(c=>c.id==='chart-beeswarm').spec.guides.fill.direction==='horizontal'")
         assert c.evaluate("[...document.querySelectorAll('#chart-routes svg text')].filter(t=>t.textContent.includes(' · ')).length===0")
         evidence['checks'].append('Review layout, logo, full results link, model-only labels and horizontal colour guide')
+        c.evaluate("document.getElementById('chart-routes').scrollIntoView({block:'center'})")
+        bars = c.evaluate("[...document.querySelectorAll('#chart-routes svg rect')].map(e=>{const r=e.getBoundingClientRect();return {fill:getComputedStyle(e).fill,x:r.x,y:r.y,w:r.width,h:r.height}}).filter(r=>['rgb(188, 224, 204)','rgb(230, 214, 172)','rgb(243, 186, 158)','rgb(176, 182, 190)'].includes(r.fill)&&r.w>8&&r.h>4)")
+        full_labels = set(c.evaluate("TELEMETRY.routes.map(r=>r.model+' · '+r.reasoning_effort)"))
+        observed = []
+        for bar in bars[:20]:
+            c.call('Input.dispatchMouseEvent', {'type':'mouseMoved','x':bar['x']+bar['w']/2,'y':bar['y']+bar['h']/2})
+            time.sleep(.1)
+            tips = c.evaluate("[...document.querySelectorAll('#chart-routes .tooltip-text')].map(e=>e.textContent)")
+            observed = [text for text in tips if text in full_labels]
+            if observed: break
+        assert observed, 'Route hover must show full model name and effort, not the shortened axis label'
+        evidence['route_tooltip_full_labels'] = observed
+        evidence['checks'].append('Route hover shows full model name and effort')
+        shot('route-tooltip.png', False)
+        c.call('Input.dispatchMouseEvent', {'type':'mouseMoved','x':0,'y':0})
+        c.evaluate('window.scrollTo(0,0)')
+        time.sleep(.1)
         shot('overview.png')
         header = c.evaluate("(()=>{const r=document.querySelector('header').getBoundingClientRect();return {x:0,y:0,width:r.width,height:r.height,scale:1}})()")
         (args.out/'header.png').write_bytes(base64.b64decode(c.call('Page.captureScreenshot', {'format':'png','clip':header})['data']))
